@@ -111,13 +111,67 @@ Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per fi
 2. Dashboard yang menerima log aktual dari VM dummy, bersama skenario sintetis yang diberi label.
 3. Dokumentasi arsitektur, skenario uji, hasil pengukuran, dan panduan pengoperasian laboratorium.
 
-## Pembagian Peran (usulan awal, konfirmasi tim)
+## Timeline
 
-| Fokus | Tugas utama |
+Periode: **28 Desember 2026 – 22 Januari 2027** (19 hari kerja efektif; libur 1 Januari).
+Target internal: **Jumat, 15 Januari 2027**. Sisa 18–22 Januari dipakai untuk buffer, dokumentasi, dan persiapan demo.
+
+### Milestone dan Tanggal
+
+| Milestone | Tanggal | Kriteria selesai |
+|---|---|---|
+| M1 — Fondasi | Kamis, 31 Des 2026 | Kontrak API disepakati (29 Des); `docker compose up` (DB + API); schema + seed masuk; login API + halaman login terhubung; CI line-check aktif |
+| M2 — Fitur inti & integrasi | Jumat, 8 Jan 2027 | Request ke website dummy tercatat di PostgreSQL lewat collector; Dashboard, Aset, Log, Kerentanan terhubung API; stack berjalan lewat HTTPS di VM-APP |
+| M3 — Modul sisa & validasi | Jumat, 15 Jan 2027 | Semua modul MVP selesai; F01, I01, I02, M01, R01, S01, S02 lulus; P01 terukur; snapshot baseline dibuat |
+| M4 — Penutupan | Jumat, 22 Jan 2027 | Bugfix + retest; dokumentasi final; repo bersih; demo dan laporan siap; deadline KP |
+
+### Rencana per Minggu
+
+| Minggu | Tanggal | Nopal — Backend & Keamanan API | Colin — Frontend & Integrasi | Danu — Database, Infrastruktur & Collector |
+|---|---|---|---|---|
+| 1 | 28–31 Des 2026 | Kontrak API + format error/pagination; login JWT + hash password + RBAC; helper audit log; CRUD aset dasar (`T2-04`–`T2-06`) | Setup React + Tailwind + Recharts; struktur atomic design (`T4-00`, `T4-01`); layout + halaman login; dashboard skeleton dengan data mock | CI line-check + ESLint (`T0-02`); `docker-compose.yml` + `.env.example`; schema + seed (`T2-01`–`T2-03`); siapkan Nginx `/api` |
+| 2 | 4–8 Jan 2027 | Ingest log (token agen, dedupe `event_id`), API logs, uptime, kerentanan, risiko + formula/level, ownership, audit logs (`T2-07`–`T2-09`) | Halaman Dashboard, Aset Digital, Log & Uptime, Kerentanan terhubung API nyata; komponen atomic; label asal data (`T4-02`–`T4-05`, `T4-09`) | Deploy full stack di VM-APP; Nginx 443 SPA + `/api/` (`T2-10`, `T2-11`); scheduler 30 detik via health tunnel `127.0.0.1:8081/8082`; collector Python + systemd di T01/T02 (`T3-01`–`T3-05`) |
+| 3 | 11–15 Jan 2027 | Selesaikan API governance, pengguna, audit; uji S01, S02, R01; bugfix backend; bantu F01 | Halaman Risiko, Tata Kelola, Pengguna, Audit Log; pembatasan menu per role; loading/error/empty state; F01 lewat UI (`T4-06`–`T4-08`) | Uji I01, I02, M01; load test P01 (10/25/50 VU × 5 menit); catat hasil di `docs/HASIL_UJI.md`; snapshot baseline (`T5-02`) |
+| 4 | 18–22 Jan 2027 | Bugfix + retest backend; review keamanan akhir | Bugfix + retest UI; finalisasi tampilan | Finalisasi deploy + verifikasi checklist VM; dokumentasi final; rapikan repo dan issue |
+
+### Agenda Penutupan (18–22 Jan 2027)
+
+| Tanggal | Kegiatan |
 |---|---|
-| Backend & keamanan API | Express, auth, RBAC, API aset/log/risiko/governance, audit log |
-| Database & infrastruktur | Schema, seed, Docker Compose, scheduler, deploy, collector VM |
-| Frontend & integrasi | React + Tailwind + Recharts, integrasi API, label asal data, UI/UX |
+| 18–19 Jan | Perbaiki bug hasil uji + retest |
+| 20 Jan | Finalisasi dokumentasi (`README`, `ARSITEKTUR`, `RENCANA`, `HASIL_UJI`, panduan deploy); rapikan issue GitHub; cek tidak ada secret di repo |
+| 21 Jan | Latihan demo + slide presentasi; *code freeze* kecuali bug kritis |
+| 22 Jan | Deadline KP — submit laporan/demo |
+
+### PIC Pengujian
+
+| Skenario | PIC utama |
+|---|---|
+| F01 (API/CRUD), R01, S01, S02 | Nopal |
+| I01, I02, M01, P01 | Danu |
+| F01 (UI), P01 (respons halaman) | Colin |
+
+### Ritual Tim
+
+- Standup harian 15 menit: selesai kemarin, rencana hari ini, blocker.
+- Satu issue = satu PR; review minimal 1 anggota lain sebelum merge.
+- Demo internal setiap Jumat (8, 15, dan 22 Januari).
+- Update `docs/HASIL_UJI.md` segera setelah pengujian dijalankan.
+
+## Pembagian Peran
+
+| Anggota | Peran | Kepemilikan utama | Folder / issue utama |
+|---|---|---|---|
+| Nopal | Backend & Keamanan API | Express, auth/RBAC, validasi, audit log, endpoint REST, ingest, test keamanan API | `backend/`, `T2-04`–`T2-09` |
+| Colin | Frontend & Integrasi | React + Tailwind + Recharts, atomic design, halaman, hooks/services, label asal data | `frontend/`, `T4-00`–`T4-09` |
+| Danu | Database, Infrastruktur & Collector (+ koordinator repo) | Schema + seed, Docker Compose, Nginx VM-APP, scheduler, collector Python T01/T02, systemd, CI line-check, load test, snapshot, dokumentasi operasional | `db/`, `collector/`, `deploy/`, `nginx/`, `docker-compose.yml`, `.github/`, `T0-02`, `T2-01`–`T2-03`, `T2-10`, `T2-11`, `T3-01`–`T3-05`, `T5-02` |
+
+Catatan:
+
+- Pemilik utama bukan satu-satunya yang boleh menyentuh folder; semua anggota harus bisa menjalankan stack.
+- Kontrak API disepakati Nopal + Colin dan dicatat di `docs/ARSITEKTUR.md` sebelum frontend terhubung.
+- PR yang menyentuh auth/RBAC/ingest wajib direview Nopal; migrasi/seed direview Danu; setiap PR minimal 1 reviewer.
+- Danu sebagai pemilik repo menjadi penghubung mentor dan pengelola milestone/issue GitHub.
 
 ## Alur Kerja Git
 
