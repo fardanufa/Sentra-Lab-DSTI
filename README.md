@@ -66,6 +66,7 @@ sentra-lab/
 ## Rencana dan Pengujian
 
 - Rencana kerja & milestone: [`docs/RENCANA.md`](docs/RENCANA.md)
+- Konvensi kode (atomic design + batas 1000 baris): [`docs/KONVENSI_KODE.md`](docs/KONVENSI_KODE.md)
 - Kriteria dan hasil uji: [`docs/HASIL_UJI.md`](docs/HASIL_UJI.md)
 
 ## Keamanan Repositori

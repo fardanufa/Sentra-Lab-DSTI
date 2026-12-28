@@ -19,6 +19,13 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 - [ ] Aktifkan secret scanning + push protection di GitHub (repo publik).
 - [ ] Siapkan `.env.example` dan strategi penyimpanan secret di luar repo.
 
+## Tahap 0 — Konvensi & Tooling
+
+Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per file kode**. Detail ada di [`KONVENSI_KODE.md`](KONVENSI_KODE.md).
+
+- [x] **T0-01** Dokumentasikan konvensi atomic design dan batas 1000 baris per file kode (`docs/KONVENSI_KODE.md`).
+- [ ] **T0-02** Buat skrip pemeriksa batas baris + workflow GitHub Actions `quality` (gagal jika file kode > 1000 baris) dan aturan ESLint `max-lines`.
+
 ## Tahap 2 — Backend & DB
 
 ### Deliverable
@@ -74,6 +81,7 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 
 ## Tahap 4 — Frontend
 
+- [ ] **T4-00** Setup struktur atomic design (`atoms/`, `molecules/`, `organisms/`, `templates/`, `pages/`, `hooks/`, `services/`, `utils/`) sesuai `docs/KONVENSI_KODE.md`.
 - [ ] **T4-01** Setup React + Tailwind CSS + Recharts, layout, routing, halaman login, penanganan token.
 - [ ] **T4-02** Dashboard: ringkasan aset, status layanan, distribusi risiko, trafik HTTP per jam.
 - [ ] **T4-03** Aset Digital: daftar, filter, detail profil aset, CRUD sesuai role, histori.
