@@ -1,0 +1,8 @@
+# Placeholder — stack aplikasi SENTRA LAB akan diisi pada Tahap 2.
+# Rencana layanan:
+#   db         PostgreSQL 16 (internal 5432, tidak dipublikasikan ke host)
+#   api        Express API (internal 5000, hanya lewat jaringan internal)
+#   scheduler  Worker health check tiap 30 detik (timeout 5 detik)
+#   web        Nginx reverse proxy 443 (SPA + /api/) dengan TLS CA lokal
+#
+# Secret asli disimpan di .env (di-ignore, tidak di-commit). Lihat .env.example.
