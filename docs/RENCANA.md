@@ -6,7 +6,7 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 
 | Milestone | Fokus | Status |
 |---|---|---|
-| Tahap 1 — Persiapan Lab | 3 VM, host-only network, domain `.test`, Nginx, website dummy, `/health`, TLS + CA lokal, snapshot baseline | ✅ Selesai (kecuali snapshot baseline) |
+| Tahap 1 — Persiapan Lab | 3 VM, host-only network, domain `.test`, Nginx, website dummy, `/health`, TLS + CA lokal, snapshot baseline | ✅ Selesai (snapshot `baseline-20261228` dibuat 28 Des 2026) |
 | Tahap 2 — Backend & DB | Schema, seed, auth, RBAC, API CRUD, audit log, scheduler | ⬜ Belum mulai |
 | Tahap 3 — Integrasi Data | Collector Python di T01/T02, generate request lokal, verifikasi parsing/retry/ingestion | ⬜ Belum mulai |
 | Tahap 4 — Frontend | Integrasi API, dashboard, log monitoring, aset, temuan, tata kelola, risiko | ⬜ Belum mulai |
