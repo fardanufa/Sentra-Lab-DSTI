@@ -15,6 +15,7 @@ Tiga VM dummy dalam jaringan privat laboratorium. IP berikut adalah alamat priva
 Catatan implementasi:
 
 - VM-T01 dan VM-T02 berjalan di VirtualBox host lab dengan jaringan host-only `192.168.56.0/24`.
+- Catatan implementasi lab (28 Des 2026): VM-T01 dijalankan dengan **1 vCPU** (bukan 2) dan VM-T01/T02 memakai `clocksource=kvm-clock tsc=unstable` karena host VirtualBox jatuh ke mode NEM (software) akibat Hyper-V/VBS aktif. Spesifikasi 2 vCPU di tabel tetap menjadi target desain; kembalikan setelah AMD-V aktif di host.
 - VM-APP berada di lingkungan terpisah dan diakses lewat alamat lab `10.69.15.124`. VM target mengakses VM-APP lewat alamat tersebut (sudah terverifikasi untuk HTTPS `/healthz`).
 - VM-APP tidak dapat menjangkau IP host-only `192.168.56.11/12`. Health check scheduler ke VM target memakai reverse SSH tunnel: `127.0.0.1:8081` → `VM-T01:80` (header `Host: akademik.lab.test` atau `portal.lab.test`) dan `127.0.0.1:8082` → `VM-T02:80` (header `Host: layanan.lab.test`). Port 8081/8082 di VM-APP hanya diizinkan dari jaringan Docker (`172.16.0.0/12`).
 - Domain `.test` tidak menggunakan DNS publik, melainkan pemetaan `/etc/hosts`:
