@@ -14,7 +14,7 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 
 ## Prasyarat Teknis Sebelum Tahap 2
 
-- [ ] Verifikasi koneksi **VM-APP → `192.168.56.11:80` dan `192.168.56.12:80`** untuk scheduler health check. Jika belum bisa, tentukan solusi jaringan (route/forwarding) sebelum scheduler dibuat.
+- [x] Verifikasi koneksi **VM-APP → `192.168.56.11:80` dan `192.168.56.12:80`** — tidak bisa (host-only berbeda). **Solusi (28 Des 2026):** reverse SSH health tunnel `127.0.0.1:8081` → VM-T01:80 dan `127.0.0.1:8082` → VM-T02:80, terverifikasi `GET /health` 200 untuk ketiga situs. Scheduler wajib memakai tunnel ini (dengan header `Host` sesuai aset).
 - [ ] Pastikan 2 anggota lain sudah menjadi collaborator repo GitHub.
 - [ ] Aktifkan secret scanning + push protection di GitHub (repo publik).
 - [ ] Siapkan `.env.example` dan strategi penyimpanan secret di luar repo.
@@ -68,7 +68,7 @@ Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per fi
 - [ ] **T2-07** Implementasi `POST /api/ingest/logs`: validasi token agen, schema, ukuran batch, dedupe `event_id`, label `data_origin`.
 - [ ] **T2-08** Implementasi API logs, uptime, vulnerabilities, risks (termasuk formula risiko dan level).
 - [ ] **T2-09** Implementasi ownership requests (ajukan, setujui/tolak, histori).
-- [ ] **T2-10** Implementasi scheduler health check 30 detik (timeout 5 detik) + hitung ulang risiko.
+- [ ] **T2-10** Implementasi scheduler health check 30 detik (timeout 5 detik) + hitung ulang risiko; target via health tunnel VM-APP `127.0.0.1:8081`/`8082` dengan header `Host`.
 - [ ] **T2-11** Siapkan Nginx VM-APP: reverse proxy `/api/` ke `api:5000`, root SPA, HTTPS 443.
 
 ## Tahap 3 — Collector Python

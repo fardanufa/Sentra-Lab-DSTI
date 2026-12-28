@@ -16,6 +16,7 @@ Catatan implementasi:
 
 - VM-T01 dan VM-T02 berjalan di VirtualBox host lab dengan jaringan host-only `192.168.56.0/24`.
 - VM-APP berada di lingkungan terpisah dan diakses lewat alamat lab `10.69.15.124`. VM target mengakses VM-APP lewat alamat tersebut (sudah terverifikasi untuk HTTPS `/healthz`).
+- VM-APP tidak dapat menjangkau IP host-only `192.168.56.11/12`. Health check scheduler ke VM target memakai reverse SSH tunnel: `127.0.0.1:8081` → `VM-T01:80` (header `Host: akademik.lab.test` atau `portal.lab.test`) dan `127.0.0.1:8082` → `VM-T02:80` (header `Host: layanan.lab.test`). Port 8081/8082 di VM-APP hanya diizinkan dari jaringan Docker (`172.16.0.0/12`).
 - Domain `.test` tidak menggunakan DNS publik, melainkan pemetaan `/etc/hosts`:
   - `akademik.lab.test` → `192.168.56.11`
   - `portal.lab.test` → `192.168.56.11`
@@ -43,7 +44,7 @@ Catatan implementasi:
                         |         Scheduler (health check 30 dtk)         |
                         +--------^--------------------------^-------------+
                                  |                          |
-                         HTTPS batch log              health check HTTP
+                         HTTPS batch log         health check HTTP (tunnel 8081/8082)
                                  |                          |
                  +---------------+--------+     +-----------+-------------+
                  |        VM-T01          |     |          VM-T02         |
@@ -82,7 +83,7 @@ VM-APP menyediakan:
 3. **Collector Python** melakukan tail file log, normalisasi JSON, batching, dan retry.
 4. **REST API ingest** memvalidasi token agen, schema, dan deduplikasi `event_id`.
 5. **PostgreSQL + dashboard** menyimpan, mengagregasi, dan memvisualisasikan data.
-6. **Scheduler** melakukan health check tiap 30 detik (timeout 5 detik) dan memicu perhitungan ulang risiko.
+6. **Scheduler** melakukan health check tiap 30 detik (timeout 5 detik) melalui health tunnel (`127.0.0.1:8081` untuk VM-T01, `127.0.0.1:8082` untuk VM-T02; lihat bagian 1) dan memicu perhitungan ulang risiko.
 
 ## 5. Sumber Data dan Label Asal
 
