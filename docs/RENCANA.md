@@ -127,7 +127,7 @@ Target internal: **Jumat, 15 Januari 2027**. Sisa 18–22 Januari dipakai untuk 
 
 ### Rencana per Minggu
 
-| Minggu | Tanggal | Nopal — Backend & Keamanan API | Colin — Frontend & Integrasi | Danu — Database, Infrastruktur & Collector |
+| Minggu | Tanggal | Naufal — Backend & Keamanan API | Colin — Frontend & Integrasi | Fardanu — Database, Infrastruktur & Collector |
 |---|---|---|---|---|
 | 1 | 28–31 Des 2026 | Kontrak API + format error/pagination; login JWT + hash password + RBAC; helper audit log; CRUD aset dasar (`T2-04`–`T2-06`) | Setup React + Tailwind + Recharts; struktur atomic design (`T4-00`, `T4-01`); layout + halaman login; dashboard skeleton dengan data mock | CI line-check + ESLint (`T0-02`); `docker-compose.yml` + `.env.example`; schema + seed (`T2-01`–`T2-03`); siapkan Nginx `/api` |
 | 2 | 4–8 Jan 2027 | Ingest log (token agen, dedupe `event_id`), API logs, uptime, kerentanan, risiko + formula/level, ownership, audit logs (`T2-07`–`T2-09`) | Halaman Dashboard, Aset Digital, Log & Uptime, Kerentanan terhubung API nyata; komponen atomic; label asal data (`T4-02`–`T4-05`, `T4-09`) | Deploy full stack di VM-APP; Nginx 443 SPA + `/api/` (`T2-10`, `T2-11`); scheduler 30 detik via health tunnel `127.0.0.1:8081/8082`; collector Python + systemd di T01/T02 (`T3-01`–`T3-05`) |
@@ -147,8 +147,8 @@ Target internal: **Jumat, 15 Januari 2027**. Sisa 18–22 Januari dipakai untuk 
 
 | Skenario | PIC utama |
 |---|---|
-| F01 (API/CRUD), R01, S01, S02 | Nopal |
-| I01, I02, M01, P01 | Danu |
+| F01 (API/CRUD), R01, S01, S02 | Naufal |
+| I01, I02, M01, P01 | Fardanu |
 | F01 (UI), P01 (respons halaman) | Colin |
 
 ### Ritual Tim
@@ -162,16 +162,16 @@ Target internal: **Jumat, 15 Januari 2027**. Sisa 18–22 Januari dipakai untuk 
 
 | Anggota | Peran | Kepemilikan utama | Folder / issue utama |
 |---|---|---|---|
-| Nopal | Backend & Keamanan API | Express, auth/RBAC, validasi, audit log, endpoint REST, ingest, test keamanan API | `backend/`, `T2-04`–`T2-09` |
+| Naufal | Backend & Keamanan API | Express, auth/RBAC, validasi, audit log, endpoint REST, ingest, test keamanan API | `backend/`, `T2-04`–`T2-09` |
 | Colin | Frontend & Integrasi | React + Tailwind + Recharts, atomic design, halaman, hooks/services, label asal data | `frontend/`, `T4-00`–`T4-09` |
-| Danu | Database, Infrastruktur & Collector (+ koordinator repo) | Schema + seed, Docker Compose, Nginx VM-APP, scheduler, collector Python T01/T02, systemd, CI line-check, load test, snapshot, dokumentasi operasional | `db/`, `collector/`, `deploy/`, `nginx/`, `docker-compose.yml`, `.github/`, `T0-02`, `T2-01`–`T2-03`, `T2-10`, `T2-11`, `T3-01`–`T3-05`, `T5-02` |
+| Fardanu | Database, Infrastruktur & Collector (+ koordinator repo) | Schema + seed, Docker Compose, Nginx VM-APP, scheduler, collector Python T01/T02, systemd, CI line-check, load test, snapshot, dokumentasi operasional | `db/`, `collector/`, `deploy/`, `nginx/`, `docker-compose.yml`, `.github/`, `T0-02`, `T2-01`–`T2-03`, `T2-10`, `T2-11`, `T3-01`–`T3-05`, `T5-02` |
 
 Catatan:
 
 - Pemilik utama bukan satu-satunya yang boleh menyentuh folder; semua anggota harus bisa menjalankan stack.
-- Kontrak API disepakati Nopal + Colin dan dicatat di `docs/ARSITEKTUR.md` sebelum frontend terhubung.
-- PR yang menyentuh auth/RBAC/ingest wajib direview Nopal; migrasi/seed direview Danu; setiap PR minimal 1 reviewer.
-- Danu sebagai pemilik repo menjadi penghubung mentor dan pengelola milestone/issue GitHub.
+- Kontrak API disepakati Naufal + Colin dan dicatat di `docs/ARSITEKTUR.md` sebelum frontend terhubung.
+- PR yang menyentuh auth/RBAC/ingest wajib direview Naufal; migrasi/seed direview Fardanu; setiap PR minimal 1 reviewer.
+- Fardanu sebagai pemilik repo menjadi penghubung mentor dan pengelola milestone/issue GitHub.
 
 ## Alur Kerja Git
 
