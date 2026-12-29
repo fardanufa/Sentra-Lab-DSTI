@@ -28,7 +28,7 @@ export function ServiceStatusRow({
           <Icon name="Server" size={15} strokeWidth={1.85} />
         </span>
         <div className="min-w-0">
-          <p className="truncate font-mono text-[13px] font-semibold leading-snug text-ink">
+          <p className="truncate text-[13.5px] font-semibold leading-snug tracking-[-0.01em] text-ink">
             {hostname}
           </p>
           <p className="mt-0.5 truncate text-[12px] font-medium text-ink-muted md:hidden">
@@ -41,20 +41,18 @@ export function ServiceStatusRow({
         {unitName}
       </span>
 
-      <span className="hidden font-mono text-[12px] font-semibold text-ink-muted md:block">
+      <span className="hidden text-[12.5px] font-semibold text-ink-muted md:block">
         {agentName}
       </span>
 
       <div className="flex items-center justify-end md:justify-start">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-[11.5px] font-semibold leading-none whitespace-nowrap ${
-            isOnline
-              ? 'border-risk-low-border bg-risk-low-bg text-risk-low-ink'
-              : 'border-risk-critical-border bg-risk-critical-bg text-risk-critical-ink'
+          className={`inline-flex items-center gap-2 text-[12.5px] font-semibold leading-none whitespace-nowrap ${
+            isOnline ? 'text-risk-low-ink' : 'text-risk-critical-ink'
           }`}
         >
           <span
-            className={`h-1.5 w-1.5 shrink-0 rounded-[2px] ${
+            className={`h-2 w-2 shrink-0 rounded-full ${
               isOnline ? 'bg-status-online' : 'bg-status-offline'
             }`}
             aria-hidden="true"
@@ -63,15 +61,15 @@ export function ServiceStatusRow({
         </span>
       </div>
 
-      <span className="tabular-nums hidden text-right font-mono text-[12.5px] font-semibold text-ink md:block">
+      <span className="tabular-nums hidden text-right text-[13px] font-semibold text-ink md:block">
         {isOnline ? formatLatency(responseMs) : '—'}
       </span>
 
       <div className="hidden items-center md:flex">
-        <div className="h-2 w-full overflow-hidden rounded-[4px] bg-[#e2eaee]">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
           {isOnline && (
             <div
-              className="h-full rounded-[4px] bg-teal-600 transition-[width] duration-500 ease-out"
+              className="h-full rounded-full bg-teal-600 transition-[width] duration-500 ease-out"
               style={{ width: `${ratio}%` }}
             />
           )}

@@ -8,7 +8,7 @@ import {
   YAxis,
 } from 'recharts';
 import { formatNumber } from '../../utils/format';
-import { Badge, DataOriginBadge } from '../atoms';
+import { DataOriginBadge } from '../atoms';
 
 function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -63,14 +63,7 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {peakPoint && (
-            <Badge tone="teal" showDot>
-              Puncak {formatNumber(peakPoint.requests)} req
-            </Badge>
-          )}
-          {origin && <DataOriginBadge origin={origin} />}
-        </div>
+        {origin && <DataOriginBadge origin={origin} />}
       </div>
 
       <div className="min-h-[272px] flex-1">
@@ -83,12 +76,12 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
                   <stop offset="100%" stopColor="#0d7a72" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="#e5ecef" strokeDasharray="3 4" />
+              <CartesianGrid vertical={false} stroke="var(--line-subtle)" strokeDasharray="3 4" />
               <XAxis
                 dataKey="hour"
                 tickLine={false}
-                axisLine={{ stroke: '#dce3e7' }}
-                tick={{ fill: '#4a5d6a', fontSize: 11, fontWeight: 600 }}
+                axisLine={{ stroke: 'var(--line)' }}
+                tick={{ fill: 'var(--ink-muted)', fontSize: 11, fontWeight: 600 }}
                 interval="preserveStartEnd"
                 dy={8}
               />
@@ -96,7 +89,7 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
                 width={42}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: '#4a5d6a', fontSize: 11, fontWeight: 600 }}
+                tick={{ fill: 'var(--ink-muted)', fontSize: 11, fontWeight: 600 }}
                 allowDecimals={false}
               />
               <Tooltip

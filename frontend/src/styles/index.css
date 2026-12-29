@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* Official SENTRA LAB Palette (Perancangan Aplikasi SENTRA LAB v1.0, hal. 6, 7, 10) */
+  /* Official SENTRA LAB Palette */
   --color-navy-950: #0c1a24;
   --color-navy-900: #112432;
   --color-navy-800: #193244;
@@ -13,54 +15,131 @@
   --color-teal-100: #d9eeec;
   --color-teal-50: #edf6f5;
 
-  /* Clean Light Surfaces */
-  --color-surface-app: #f3f6f7;
-  --color-surface-card: #ffffff;
-  --color-surface-elevated: #f7f9fa;
-  --color-surface-muted: #eef3f5;
+  /* Dynamic Surfaces */
+  --color-surface-app: var(--surface-app);
+  --color-surface-card: var(--surface-card);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-muted: var(--surface-muted);
 
-  /* Subtle Structural Hairlines */
-  --color-line: #dce3e7;
-  --color-line-subtle: #e9eff2;
-  --color-line-strong: #c4cfd5;
+  /* Dynamic Structural Hairlines */
+  --color-line: var(--line);
+  --color-line-subtle: var(--line-subtle);
+  --color-line-strong: var(--line-strong);
 
-  /* High-Contrast Neutral Ink */
-  --color-ink: #172733;
-  --color-ink-secondary: #4a5d6a;
-  --color-ink-muted: #627582;
+  /* Dynamic Neutral Ink */
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
 
-  /* Official Risk Classification Colors (PDF hal. 10) + Harmonized Tag Tokens */
-  --color-risk-critical: #a33232;
-  --color-risk-critical-ink: #8e2929;
-  --color-risk-critical-bg: #fbeded;
-  --color-risk-critical-border: #ecc9c9;
+  /* Risk & Status Tokens */
+  --color-risk-critical: var(--risk-critical);
+  --color-risk-critical-ink: var(--risk-critical-ink);
+  --color-risk-critical-bg: var(--risk-critical-bg);
+  --color-risk-critical-border: var(--risk-critical-border);
 
-  --color-risk-high: #a45f12;
-  --color-risk-high-ink: #8a4f0d;
-  --color-risk-high-bg: #fcf4e8;
-  --color-risk-high-border: #ecd4b2;
+  --color-risk-high: var(--risk-high);
+  --color-risk-high-ink: var(--risk-high-ink);
+  --color-risk-high-bg: var(--risk-high-bg);
+  --color-risk-high-border: var(--risk-high-border);
 
-  --color-risk-medium: #2c6291;
-  --color-risk-medium-ink: #214f77;
-  --color-risk-medium-bg: #edf4fa;
-  --color-risk-medium-border: #c8daea;
+  --color-risk-medium: var(--risk-medium);
+  --color-risk-medium-ink: var(--risk-medium-ink);
+  --color-risk-medium-bg: var(--risk-medium-bg);
+  --color-risk-medium-border: var(--risk-medium-border);
 
-  --color-risk-low: #0d7a72;
-  --color-risk-low-ink: #095953;
-  --color-risk-low-bg: #ebf6f5;
-  --color-risk-low-border: #c4e2de;
+  --color-risk-low: var(--risk-low);
+  --color-risk-low-ink: var(--risk-low-ink);
+  --color-risk-low-bg: var(--risk-low-bg);
+  --color-risk-low-border: var(--risk-low-border);
 
-  --color-status-online: #0d7a72;
-  --color-status-offline: #a33232;
+  --color-status-online: #14938a;
+  --color-status-offline: #c94747;
 
-  /* Typography */
+  /* Clean Humanist Sans Typography */
   --font-display: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
 
-  /* Subtle Neutral Elevation */
-  --shadow-card: 0 1px 2px rgba(17, 36, 50, 0.04), 0 8px 24px -14px rgba(17, 36, 50, 0.10);
-  --shadow-card-hover: 0 2px 6px rgba(17, 36, 50, 0.06), 0 14px 28px -14px rgba(17, 36, 50, 0.14);
+  --shadow-card: var(--card-shadow);
+  --shadow-card-hover: var(--card-shadow-hover);
+}
+
+:root {
+  color-scheme: light;
+  --surface-app: #f3f6f7;
+  --surface-card: #ffffff;
+  --surface-elevated: #f7f9fa;
+  --surface-muted: #eef3f5;
+
+  --line: #dce3e7;
+  --line-subtle: #e9eff2;
+  --line-strong: #c4cfd5;
+
+  --ink: #172733;
+  --ink-secondary: #4a5d6a;
+  --ink-muted: #627582;
+
+  --risk-critical: #a33232;
+  --risk-critical-ink: #8e2929;
+  --risk-critical-bg: #fbeded;
+  --risk-critical-border: #ecc9c9;
+
+  --risk-high: #a45f12;
+  --risk-high-ink: #8a4f0d;
+  --risk-high-bg: #fcf4e8;
+  --risk-high-border: #ecd4b2;
+
+  --risk-medium: #2c6291;
+  --risk-medium-ink: #214f77;
+  --risk-medium-bg: #edf4fa;
+  --risk-medium-border: #c8daea;
+
+  --risk-low: #0d7a72;
+  --risk-low-ink: #095953;
+  --risk-low-bg: #ebf6f5;
+  --risk-low-border: #c4e2de;
+
+  --card-shadow: 0 1px 2px rgba(17, 36, 50, 0.04), 0 8px 24px -14px rgba(17, 36, 50, 0.10);
+  --card-shadow-hover: 0 2px 6px rgba(17, 36, 50, 0.06), 0 14px 28px -14px rgba(17, 36, 50, 0.14);
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-app: #07121b;
+  --surface-card: #0d1d2b;
+  --surface-elevated: #112434;
+  --surface-muted: #162c3f;
+
+  --line: #1f384c;
+  --line-subtle: #182d3e;
+  --line-strong: #2c4a62;
+
+  --ink: #eef4f7;
+  --ink-secondary: #a8bac7;
+  --ink-muted: #7f95a5;
+
+  --risk-critical: #e06c6c;
+  --risk-critical-ink: #fca5a5;
+  --risk-critical-bg: rgba(163, 50, 50, 0.18);
+  --risk-critical-border: rgba(224, 108, 108, 0.35);
+
+  --risk-high: #eab354;
+  --risk-high-ink: #fcd34d;
+  --risk-high-bg: rgba(164, 95, 18, 0.18);
+  --risk-high-border: rgba(234, 179, 84, 0.35);
+
+  --risk-medium: #60a5fa;
+  --risk-medium-ink: #93c5fd;
+  --risk-medium-bg: rgba(44, 98, 145, 0.2);
+  --risk-medium-border: rgba(96, 165, 250, 0.32);
+
+  --risk-low: #2dd4bf;
+  --risk-low-ink: #7be0d7;
+  --risk-low-bg: rgba(13, 122, 114, 0.2);
+  --risk-low-border: rgba(45, 212, 191, 0.32);
+
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 28px -14px rgba(0, 0, 0, 0.55);
 }
 
 @layer base {
@@ -71,7 +150,6 @@
     background-color: var(--color-surface-app);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    color-scheme: light;
   }
 
   h1,
@@ -90,7 +168,6 @@
   }
 }
 
-/* Purposeful, calm entrance & data-reveal animations */
 @keyframes sentra-fade-up {
   from {
     opacity: 0;

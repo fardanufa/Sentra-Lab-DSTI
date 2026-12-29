@@ -46,9 +46,11 @@ export function Badge({
   if (variant === 'plain') {
     toneClass = `bg-transparent px-0 py-0 ${PLAIN_TONE_CLASSES[tone] || PLAIN_TONE_CLASSES.neutral}`;
   } else if (variant === 'solid') {
-    toneClass = `rounded-[6px] border px-2.5 py-1 ${SOLID_TONE_CLASSES[tone] || SOLID_TONE_CLASSES.neutral}`;
+    toneClass = `rounded-full border px-2.5 py-1 ${SOLID_TONE_CLASSES[tone] || SOLID_TONE_CLASSES.neutral}`;
+  } else if (variant === 'outline') {
+    toneClass = 'rounded-full border border-line-strong bg-surface-card px-2.5 py-1 text-ink-secondary';
   } else {
-    toneClass = `rounded-[6px] border px-2.5 py-1 ${SUBTLE_TONE_CLASSES[tone] || SUBTLE_TONE_CLASSES.neutral}`;
+    toneClass = `rounded-full border px-2.5 py-1 ${SUBTLE_TONE_CLASSES[tone] || SUBTLE_TONE_CLASSES.neutral}`;
   }
 
   const dotClass =
@@ -62,7 +64,7 @@ export function Badge({
       className={`inline-flex max-w-full shrink-0 items-center gap-1.5 font-sans text-[11.5px] font-semibold leading-none whitespace-nowrap ${toneClass} ${className}`}
     >
       {showDot && (
-        <span className={`h-1.5 w-1.5 shrink-0 rounded-[2px] ${dotClass}`} aria-hidden="true" />
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
       )}
       <span className="truncate">{children}</span>
     </span>

@@ -15,7 +15,7 @@ export function SearchBar({ value, onChange, placeholder = 'Cari', className = '
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-9 rounded-[10px] border-line-strong bg-surface-elevated pl-9 pr-3 text-[12.5px] focus:bg-surface-card"
+        className="h-9 rounded-lg border-line-strong bg-surface-elevated pl-9 pr-3 text-[12.5px] focus:bg-surface-card"
       />
     </div>
   );

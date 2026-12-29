@@ -109,7 +109,6 @@ export function DashboardPage() {
               icon="Globe"
               tone="indigo"
               chartType="line-dots"
-              origin={data.kpis?.total_assets?.data_origin}
               delayMs={40}
             />
             <StatCard
@@ -124,7 +123,6 @@ export function DashboardPage() {
               icon="Server"
               tone="blue"
               chartType="smooth-dots"
-              origin={data.kpis?.online_services?.data_origin}
               delayMs={90}
             />
             <StatCard
@@ -136,7 +134,6 @@ export function DashboardPage() {
               tone="amber"
               chartType="area"
               series={trafficValues}
-              origin={data.hourly_traffic?.data_origin}
               delayMs={140}
             />
             <StatCard
@@ -147,7 +144,6 @@ export function DashboardPage() {
               icon="ShieldAlert"
               tone="coral"
               chartType="bars"
-              origin={data.kpis?.high_or_critical_risk?.data_origin}
               delayMs={190}
             />
           </div>

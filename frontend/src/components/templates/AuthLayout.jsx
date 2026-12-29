@@ -1,168 +1,153 @@
-import { APP_ENV_LABEL, APP_NAME } from '../../utils/constants';
+import { APP_NAME } from '../../utils/constants';
+import { BrandMark } from '../atoms';
 
 const SPACE_STARS = [
-  { x: 110, y: 120, r: 1.3, o: 0.45 },
-  { x: 240, y: 80, r: 1.0, o: 0.35 },
-  { x: 380, y: 190, r: 1.4, o: 0.4 },
-  { x: 520, y: 65, r: 1.1, o: 0.3 },
-  { x: 1320, y: 110, r: 1.4, o: 0.45 },
-  { x: 1470, y: 220, r: 1.1, o: 0.35 },
-  { x: 1190, y: 740, r: 1.3, o: 0.4 },
-  { x: 1430, y: 810, r: 1.5, o: 0.45 },
-  { x: 180, y: 760, r: 1.2, o: 0.35 },
-  { x: 340, y: 830, r: 1.0, o: 0.3 },
-  { x: 960, y: 95, r: 1.2, o: 0.35 },
-  { x: 640, y: 835, r: 1.1, o: 0.3 },
+  { x: 90, y: 110, r: 1.4, o: 0.55 },
+  { x: 210, y: 72, r: 1.0, o: 0.4 },
+  { x: 340, y: 165, r: 1.3, o: 0.45 },
+  { x: 480, y: 85, r: 1.1, o: 0.35 },
+  { x: 610, y: 140, r: 1.5, o: 0.5 },
+  { x: 740, y: 210, r: 1.1, o: 0.35 },
+  { x: 165, y: 390, r: 1.2, o: 0.4 },
+  { x: 420, y: 460, r: 1.6, o: 0.55 },
+  { x: 670, y: 510, r: 1.2, o: 0.4 },
+  { x: 130, y: 690, r: 1.3, o: 0.45 },
+  { x: 310, y: 760, r: 1.1, o: 0.35 },
+  { x: 590, y: 740, r: 1.4, o: 0.45 },
+  { x: 780, y: 660, r: 1.2, o: 0.35 },
 ];
 
-const RADAR_BLIPS = [
-  { cx: 1030, cy: 295, r: 4, ring: 11 },
-  { cx: 470, cy: 610, r: 3.5, ring: 9 },
-  { cx: 1140, cy: 635, r: 3, ring: 8 },
-  { cx: 560, cy: 240, r: 3, ring: 8 },
-];
-
-function SpaceRadarBackdrop() {
+function SpaceOrbitalScene() {
   return (
-    <div
-      className="pointer-events-none fixed inset-0 overflow-hidden bg-[#07121b]"
-      aria-hidden="true"
-    >
-      {/* Deep-space navy & teal atmospheric depth (no purple/neon) */}
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {/* Space-Navy atmospheric glow */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 78% 22%, rgba(13, 122, 114, 0.22) 0%, rgba(17, 36, 50, 0.45) 38%, rgba(7, 18, 27, 0.96) 76%), radial-gradient(circle at 18% 82%, rgba(20, 147, 138, 0.16) 0%, transparent 52%)',
+            'radial-gradient(circle at 22% 24%, rgba(20, 147, 138, 0.28) 0%, rgba(17, 36, 50, 0.55) 40%, rgba(7, 18, 27, 0.98) 80%)',
         }}
       />
 
-      {/* Fine orbital coordinate grid */}
-      <div
-        className="absolute inset-0 opacity-[0.08]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(220, 227, 231, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(220, 227, 231, 0.45) 1px, transparent 1px)',
-          backgroundSize: '72px 72px',
-        }}
-      />
-
-      {/* Space Radar Rings, Sweep & Telemetry Blips */}
       <svg
-        viewBox="0 0 1600 900"
+        viewBox="0 0 900 900"
         preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 h-full w-full"
+        className="h-full w-full"
         fill="none"
       >
         <defs>
-          <radialGradient id="spaceRadarSweepGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#14938a" stopOpacity="0.26" />
-            <stop offset="65%" stopColor="#0d7a72" stopOpacity="0.09" />
-            <stop offset="100%" stopColor="#0d7a72" stopOpacity="0" />
+          <radialGradient id="sentraPlanetGrad" cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#6ccbc2" />
+            <stop offset="45%" stopColor="#14938a" />
+            <stop offset="82%" stopColor="#0c3b46" />
+            <stop offset="100%" stopColor="#07121b" />
           </radialGradient>
+          <radialGradient id="sentraMoonGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#2c6291" stopOpacity="0.9" />
+            <stop offset="65%" stopColor="#193244" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#0c1a24" stopOpacity="0.95" />
+          </radialGradient>
+          <linearGradient id="sentraCometGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#5fd1c7" stopOpacity="0" />
+            <stop offset="100%" stopColor="#dce3e7" stopOpacity="0.65" />
+          </linearGradient>
         </defs>
 
-        {/* Starfield */}
         {SPACE_STARS.map((s, idx) => (
           <circle key={idx} cx={s.x} cy={s.y} r={s.r} fill="#dce3e7" fillOpacity={s.o} />
         ))}
 
-        {/* Concentric orbital radar circles centered behind the auth frame */}
-        <g transform="translate(800 450)">
-          <circle r="170" stroke="#14938a" strokeOpacity="0.22" strokeWidth="1" />
-          <circle
-            r="270"
-            stroke="#14938a"
-            strokeOpacity="0.28"
-            strokeWidth="1"
-            strokeDasharray="4 7"
-          />
-          <circle r="380" stroke="#dce3e7" strokeOpacity="0.12" strokeWidth="1" />
-          <circle
-            r="500"
-            stroke="#14938a"
-            strokeOpacity="0.22"
-            strokeWidth="1"
-            strokeDasharray="2 8"
-          />
-          <circle r="630" stroke="#dce3e7" strokeOpacity="0.09" strokeWidth="1" />
-          <circle r="760" stroke="#14938a" strokeOpacity="0.14" strokeWidth="1" />
+        {/* Shooting telemetry streaks */}
+        <line x1="650" y1="90" x2="770" y2="210" stroke="url(#sentraCometGrad)" strokeWidth="1.5" />
+        <line x1="120" y1="530" x2="210" y2="620" stroke="url(#sentraCometGrad)" strokeWidth="1.2" />
+        <line x1="560" y1="670" x2="640" y2="750" stroke="url(#sentraCometGrad)" strokeWidth="1.1" />
 
-          {/* Azimuth crosshairs & orbital diagonals */}
-          <line x1="-780" y1="0" x2="780" y2="0" stroke="#14938a" strokeOpacity="0.16" strokeWidth="1" />
-          <line x1="0" y1="-480" x2="0" y2="480" stroke="#14938a" strokeOpacity="0.16" strokeWidth="1" />
-          <line
-            x1="-540"
-            y1="-540"
-            x2="540"
-            y2="540"
-            stroke="#dce3e7"
-            strokeOpacity="0.07"
-            strokeWidth="1"
-            strokeDasharray="4 8"
-          />
-          <line
-            x1="540"
-            y1="-540"
-            x2="-540"
-            y2="540"
-            stroke="#dce3e7"
-            strokeOpacity="0.07"
-            strokeWidth="1"
-            strokeDasharray="4 8"
-          />
+        {/* Main Teal Space Planet (upper-left like reference) */}
+        <circle cx="155" cy="185" r="235" fill="url(#sentraPlanetGrad)" opacity="0.92" />
+        <ellipse
+          cx="175"
+          cy="210"
+          rx="320"
+          ry="74"
+          transform="rotate(-18 175 210)"
+          stroke="#5fd1c7"
+          strokeOpacity="0.28"
+          strokeWidth="1.4"
+        />
+        <ellipse
+          cx="175"
+          cy="210"
+          rx="365"
+          ry="88"
+          transform="rotate(-18 175 210)"
+          stroke="#dce3e7"
+          strokeOpacity="0.14"
+          strokeWidth="1"
+          strokeDasharray="4 8"
+        />
 
-          {/* Animated radar sweep sector */}
-          <g className="animate-radar-sweep">
-            <path
-              d="M 0 0 L 0 -620 A 620 620 0 0 1 438 -438 Z"
-              fill="url(#spaceRadarSweepGrad)"
-            />
-            <line
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="-620"
-              stroke="#5fd1c7"
-              strokeOpacity="0.38"
-              strokeWidth="1.25"
-            />
-          </g>
-        </g>
+        {/* Secondary Deep-Navy Orbital Sphere */}
+        <circle cx="515" cy="410" r="82" fill="url(#sentraMoonGrad)" />
+        <circle cx="515" cy="410" r="108" stroke="#14938a" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 6" />
 
-        {/* Orbital satellite / node blips */}
-        {RADAR_BLIPS.map((b, idx) => (
-          <g key={idx}>
-            <circle cx={b.cx} cy={b.cy} r={b.ring} stroke="#14938a" strokeOpacity="0.35" strokeWidth="1" />
-            <circle cx={b.cx} cy={b.cy} r={b.r} fill="#5fd1c7" fillOpacity="0.85" />
-          </g>
-        ))}
+        {/* Radar signal node */}
+        <circle cx="715" cy="310" r="12" stroke="#14938a" strokeOpacity="0.38" strokeWidth="1" />
+        <circle cx="715" cy="310" r="3.5" fill="#5fd1c7" />
       </svg>
+
+      {/* Smooth edge fade into right / bottom form area */}
+      <div
+        className="absolute inset-0 hidden lg:block"
+        style={{
+          background: 'linear-gradient(90deg, transparent 58%, #07121b 100%)',
+        }}
+      />
+      <div
+        className="absolute inset-0 lg:hidden"
+        style={{
+          background: 'linear-gradient(180deg, transparent 35%, #07121b 100%)',
+        }}
+      />
     </div>
   );
 }
 
 export function AuthLayout({ children }) {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-8 text-ink sm:px-6">
-      <SpaceRadarBackdrop />
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#07121b] text-white lg:flex-row">
+      {/* Left / Top Space Artwork Panel */}
+      <section className="relative flex min-h-[220px] flex-col justify-between px-6 pt-6 pb-8 sm:min-h-[260px] sm:px-10 lg:min-h-screen lg:w-[56%] lg:p-12">
+        <SpaceOrbitalScene />
 
-      <main className="relative z-10 w-full max-w-[456px]">
-        {/* Soft framed outer bezel matching reference structure */}
-        <div className="animate-enter rounded-[20px] border border-white/15 bg-[#e9eff2] p-3 shadow-[0_28px_70px_-18px_rgba(3,10,18,0.72)] sm:p-4">
-          <div className="rounded-[14px] border border-line bg-surface-card p-6 shadow-[0_2px_10px_rgba(17,36,50,0.05)] sm:p-8">
-            {children}
+        {/* Prominent Project / Web Name */}
+        <div className="relative z-10 flex items-center gap-3.5">
+          <BrandMark size={40} />
+          <div>
+            <span className="block font-display text-2xl font-extrabold tracking-[-0.025em] text-white sm:text-[28px]">
+              {APP_NAME}
+            </span>
+            <span className="block text-xs font-medium text-slate-300/90 sm:text-[13px]">
+              Manajemen Aset Digital &amp; Risiko Siber
+            </span>
           </div>
         </div>
-      </main>
 
-      <footer className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11.5px] font-medium text-slate-400/85">
-        <span className="font-semibold text-slate-300">{APP_NAME}</span>
-        <span aria-hidden="true">·</span>
-        <span>{APP_ENV_LABEL}</span>
-        <span aria-hidden="true">·</span>
-        <span>Observasi Lab · Simulasi Lab · Kalkulasi Sistem</span>
-      </footer>
+        {/* Bottom-left bold statement on desktop */}
+        <div className="relative z-10 hidden max-w-md lg:block">
+          <p className="font-display text-3xl font-extrabold uppercase leading-[1.1] tracking-[-0.02em] text-white xl:text-[38px]">
+            PANTAU ASET &amp;
+            <span className="block text-[#5fd1c7]">RISIKO SIBER.</span>
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-300/85">
+            Platform pemantauan layanan dan penilaian risiko keamanan laboratorium terisolasi.
+          </p>
+        </div>
+      </section>
+
+      {/* Right / Bottom Form Panel */}
+      <main className="relative z-10 flex flex-1 flex-col justify-center px-6 pb-10 pt-2 sm:px-10 lg:w-[44%] lg:border-l lg:border-white/8 lg:bg-[#08141e]/95 lg:px-14 lg:py-12">
+        <div className="mx-auto w-full max-w-[390px] animate-enter">{children}</div>
+      </main>
     </div>
   );
 }

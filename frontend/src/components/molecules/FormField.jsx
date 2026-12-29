@@ -3,7 +3,7 @@ import { Input } from '../atoms';
 export function FormField({ id, label, error, helper, required = false, ...inputProps }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-[12.5px] font-medium text-ink">
+      <label htmlFor={id} className="block text-[13px] font-medium leading-none text-ink">
         {label}
         {required && <span className="ml-0.5 text-risk-critical">*</span>}
       </label>

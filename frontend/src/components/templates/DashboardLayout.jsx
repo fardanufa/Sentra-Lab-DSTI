@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { APP_NAME, DATA_ORIGINS } from '../../utils/constants';
-import { DataOriginBadge } from '../atoms';
+import { APP_ENV_LABEL, APP_NAME } from '../../utils/constants';
 import { Navbar, Sidebar } from '../organisms';
 
 export function DashboardLayout({ user, onLogout, children }) {
@@ -30,19 +29,19 @@ export function DashboardLayout({ user, onLogout, children }) {
           <div className="mx-auto flex min-h-full max-w-[1440px] flex-col">
             <div className="flex-1">{children}</div>
 
-            <footer className="mt-8 flex flex-col gap-3 border-t border-line pt-4 text-xs text-ink-muted lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-ink-secondary">{APP_NAME}</span>
-                <span>·</span>
-                <span className="font-medium">Klasifikasi data:</span>
-                <DataOriginBadge origin={DATA_ORIGINS.OBSERVED_LAB} showCode />
-                <DataOriginBadge origin={DATA_ORIGINS.SYNTHETIC} showCode />
-                <DataOriginBadge origin={DATA_ORIGINS.DERIVED_LAB} showCode />
-              </div>
-
-              <span className="w-fit rounded-md border border-line bg-surface-card px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-secondary">
-                R = 100 × (0,50V + 0,30K + 0,20U)
+            <footer className="mt-8 flex flex-col gap-2 border-t border-line/80 pt-4 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+              <span className="font-medium">
+                &copy; {new Date().getFullYear()}{' '}
+                <span className="font-semibold text-ink-secondary">{APP_NAME}</span> &middot;{' '}
+                {APP_ENV_LABEL}
               </span>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]">
+                <span>Observasi Lab &middot; Simulasi Lab &middot; Kalkulasi Sistem</span>
+                <span className="font-medium text-ink-secondary">
+                  R = 100×(0,50V + 0,30K + 0,20U)
+                </span>
+              </div>
             </footer>
           </div>
         </main>

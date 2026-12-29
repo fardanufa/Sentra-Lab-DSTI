@@ -20,7 +20,7 @@ export function RiskBadge({ level, className = '' }) {
   return (
     <Badge
       tone={RISK_TONE_MAP[level]}
-      variant="subtle"
+      variant="plain"
       showDot
       title={`Rentang skor: ${meta.range}`}
       className={className}

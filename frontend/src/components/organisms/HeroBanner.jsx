@@ -62,10 +62,9 @@ export function HeroBanner({ userName, data, delayMs = 200 }) {
       <SpaceRadarArt />
 
       <div className="relative z-10 max-w-md space-y-3">
-        <span className="inline-flex w-fit items-center gap-2 rounded-[6px] border border-teal-500/35 bg-teal-500/15 px-2.5 py-1 text-[11.5px] font-semibold leading-none text-[#7be0d7]">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#5fd1c7]" aria-hidden="true" />
-          <span>Pemantauan Laboratorium</span>
-        </span>
+        <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#6ccbc2]">
+          Pemantauan Laboratorium
+        </p>
         <h2 className="text-[26px] font-bold leading-[1.18] tracking-[-0.025em] text-white sm:text-[28px]">
           {displayName}
         </h2>

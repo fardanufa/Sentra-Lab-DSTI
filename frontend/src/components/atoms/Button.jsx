@@ -29,7 +29,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
-      className={`inline-flex shrink-0 items-center justify-center rounded-[10px] font-medium leading-none whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg font-medium leading-none whitespace-nowrap shadow-[0_1px_2px_rgba(17,36,50,0.04)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {children}

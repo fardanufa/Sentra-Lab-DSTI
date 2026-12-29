@@ -51,7 +51,7 @@ export function AvailabilityGauge({ services = [], origin, delayMs = 250 }) {
           <path
             d={`M ${90 - RADIUS} 92 A ${RADIUS} ${RADIUS} 0 0 1 ${90 + RADIUS} 92`}
             fill="none"
-            stroke="#e4ebee"
+            stroke="var(--line)"
             strokeWidth="12"
             strokeLinecap="round"
           />

@@ -1,3 +1,10 @@
+export { AssetsPage } from './AssetsPage';
+export { AuditLogsPage } from './AuditLogsPage';
 export { DashboardPage } from './DashboardPage';
+export { GovernancePage } from './GovernancePage';
 export { LoginPage } from './LoginPage';
+export { LogsPage } from './LogsPage';
 export { ModulePlaceholderPage } from './ModulePlaceholderPage';
+export { RisksPage } from './RisksPage';
+export { UsersPage } from './UsersPage';
+export { VulnerabilitiesPage } from './VulnerabilitiesPage';

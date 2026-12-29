@@ -75,12 +75,12 @@ export function ModulePlaceholderPage({
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-[6px] border border-teal-500/35 bg-teal-500/15 px-2.5 py-1 text-[11.5px] font-semibold leading-none text-[#7be0d7]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/35 bg-teal-500/15 px-3 py-1 text-[11.5px] font-semibold leading-none text-[#7be0d7]">
                 <Icon name={icon} size={13} strokeWidth={2} />
                 <span>Modul SENTRA LAB</span>
               </span>
               {(taskId || schedule) && (
-                <span className="rounded-[6px] border border-white/15 bg-white/8 px-2.5 py-1 text-[11.5px] font-semibold leading-none text-slate-200">
+                <span className="rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[11.5px] font-semibold leading-none text-slate-200">
                   {[taskId, schedule].filter(Boolean).join(' · ')}
                 </span>
               )}
