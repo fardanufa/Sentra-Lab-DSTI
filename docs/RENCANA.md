@@ -24,7 +24,7 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per file kode**. Detail ada di [`KONVENSI_KODE.md`](KONVENSI_KODE.md).
 
 - [x] **T0-01** Dokumentasikan konvensi atomic design dan batas 1000 baris per file kode (`docs/KONVENSI_KODE.md`).
-- [ ] **T0-02** Buat skrip pemeriksa batas baris + workflow GitHub Actions `quality` (gagal jika file kode > 1000 baris) dan aturan ESLint `max-lines`.
+- [x] **T0-02** Buat skrip pemeriksa batas baris (`scripts/check-line-limit.js`), workflow GitHub Actions `.github/workflows/quality.yml` (gagal jika file kode > 1000 baris), dan konfigurasi `eslint.config.mjs` (`max-lines` 1000; aktif di CI saat ESLint terpasang).
 
 ## Tahap 2 — Backend & DB
 
