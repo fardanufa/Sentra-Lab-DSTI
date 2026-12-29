@@ -15,9 +15,9 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 ## Prasyarat Teknis Sebelum Tahap 2
 
 - [x] Verifikasi koneksi **VM-APP → `192.168.56.11:80` dan `192.168.56.12:80`** — tidak bisa (host-only berbeda). **Solusi (28 Des 2026):** reverse SSH health tunnel `127.0.0.1:8081` → VM-T01:80 dan `127.0.0.1:8082` → VM-T02:80, terverifikasi `GET /health` 200 untuk ketiga situs. Scheduler wajib memakai tunnel ini (dengan header `Host` sesuai aset).
-- [ ] Pastikan 2 anggota lain sudah menjadi collaborator repo GitHub.
-- [ ] Aktifkan secret scanning + push protection di GitHub (repo publik).
-- [ ] Siapkan `.env.example` dan strategi penyimpanan secret di luar repo.
+- [x] Pastikan 2 anggota lain sudah menjadi collaborator repo GitHub.
+- [x] Aktifkan secret scanning + push protection di GitHub (repo publik).
+- [x] Siapkan `.env.example` dan strategi penyimpanan secret di luar repo.
 
 ## Tahap 0 — Konvensi & Tooling
 
