@@ -1,8 +1,40 @@
 export const RISK_LEVELS = {
-  critical: { key: 'critical', label: 'Kritis', range: '75–100', color: '#a33232' },
-  high: { key: 'high', label: 'Tinggi', range: '50–74,99', color: '#a45f12' },
-  medium: { key: 'medium', label: 'Sedang', range: '25–49,99', color: '#2c6291' },
-  low: { key: 'low', label: 'Rendah', range: '0–24,99', color: '#0d7a72' },
+  critical: {
+    key: 'critical',
+    label: 'Kritis',
+    range: '75–100',
+    color: '#a33232',
+    dotClass: 'bg-risk-critical',
+    textClass: 'text-risk-critical',
+    bgClass: 'bg-risk-critical-bg',
+  },
+  high: {
+    key: 'high',
+    label: 'Tinggi',
+    range: '50–74,99',
+    color: '#a45f12',
+    dotClass: 'bg-risk-high',
+    textClass: 'text-risk-high',
+    bgClass: 'bg-risk-high-bg',
+  },
+  medium: {
+    key: 'medium',
+    label: 'Sedang',
+    range: '25–49,99',
+    color: '#2c6291',
+    dotClass: 'bg-risk-medium',
+    textClass: 'text-risk-medium',
+    bgClass: 'bg-risk-medium-bg',
+  },
+  low: {
+    key: 'low',
+    label: 'Rendah',
+    range: '0–24,99',
+    color: '#0d7a72',
+    dotClass: 'bg-risk-low',
+    textClass: 'text-risk-low',
+    bgClass: 'bg-risk-low-bg',
+  },
 };
 
 export const RISK_ORDER = ['critical', 'high', 'medium', 'low'];

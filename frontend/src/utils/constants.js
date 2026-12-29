@@ -1,5 +1,5 @@
 export const APP_NAME = 'SENTRA LAB';
-export const APP_ENV_LABEL = 'ENV: DUMMY LAB';
+export const APP_ENV_LABEL = 'Lab Terisolasi';
 
 export const TOKEN_STORAGE_KEY = 'sentra_lab_token';
 export const USER_STORAGE_KEY = 'sentra_lab_user';
@@ -24,18 +24,21 @@ export const DATA_ORIGINS = {
 
 export const DATA_ORIGIN_META = {
   [DATA_ORIGINS.OBSERVED_LAB]: {
-    label: 'OBSERVED_LAB',
-    description: 'Data aktual yang dihasilkan layanan/VM di laboratorium terisolasi.',
+    code: 'OBSERVED_LAB',
+    label: 'Observasi Lab',
+    description: 'OBSERVED_LAB — Data aktual dari layanan/VM di laboratorium terisolasi.',
     tone: 'teal',
   },
   [DATA_ORIGINS.SYNTHETIC]: {
-    label: 'SYNTHETIC',
-    description: 'Data simulasi atau skenario fiktif untuk demonstrasi.',
+    code: 'SYNTHETIC',
+    label: 'Simulasi Lab',
+    description: 'SYNTHETIC — Data simulasi atau skenario uji untuk demonstrasi.',
     tone: 'amber',
   },
   [DATA_ORIGINS.DERIVED_LAB]: {
-    label: 'DERIVED_LAB',
-    description: 'Hasil agregasi dan perhitungan sistem dari data laboratorium.',
+    code: 'DERIVED_LAB',
+    label: 'Kalkulasi Sistem',
+    description: 'DERIVED_LAB — Hasil agregasi dan perhitungan skor dari data laboratorium.',
     tone: 'blue',
   },
 };

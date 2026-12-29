@@ -13,7 +13,7 @@ export function Input({
     <input
       id={id}
       type={type}
-      className={`h-10 w-full rounded-md border bg-surface-card px-3 text-sm text-ink placeholder:text-ink-muted transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-muted ${borderClass} ${className}`}
+      className={`h-10 w-full rounded-[10px] border bg-surface-card px-3.5 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-surface-muted ${borderClass} ${className}`}
       {...rest}
     />
   );

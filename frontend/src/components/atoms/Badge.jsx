@@ -1,18 +1,70 @@
-const TONE_CLASSES = {
-  neutral: 'bg-surface-muted text-ink-secondary border-line',
-  teal: 'bg-risk-low-bg text-risk-low border-teal-100',
-  amber: 'bg-risk-high-bg text-risk-high border-[#f0d9bc]',
-  blue: 'bg-risk-medium-bg text-risk-medium border-[#cfe0ee]',
-  red: 'bg-risk-critical-bg text-risk-critical border-[#e9c8c8]',
+const DOT_TONE_CLASSES = {
+  neutral: 'bg-ink-muted',
+  navy: 'bg-navy-800',
+  teal: 'bg-risk-low',
+  amber: 'bg-risk-high',
+  blue: 'bg-risk-medium',
+  red: 'bg-risk-critical',
 };
 
-export function Badge({ children, tone = 'neutral', className = '', title }) {
+const SUBTLE_TONE_CLASSES = {
+  neutral: 'border-line bg-surface-elevated text-ink-secondary',
+  navy: 'border-[#cad4dc] bg-[#edf2f5] text-navy-900',
+  teal: 'border-risk-low-border bg-risk-low-bg text-risk-low-ink',
+  amber: 'border-risk-high-border bg-risk-high-bg text-risk-high-ink',
+  blue: 'border-risk-medium-border bg-risk-medium-bg text-risk-medium-ink',
+  red: 'border-risk-critical-border bg-risk-critical-bg text-risk-critical-ink',
+};
+
+const SOLID_TONE_CLASSES = {
+  neutral: 'border-navy-800 bg-navy-900 text-white',
+  navy: 'border-navy-800 bg-navy-900 text-white',
+  teal: 'border-teal-700 bg-teal-600 text-white',
+  amber: 'border-risk-high bg-risk-high text-white',
+  blue: 'border-risk-medium bg-risk-medium text-white',
+  red: 'border-risk-critical bg-risk-critical text-white',
+};
+
+const PLAIN_TONE_CLASSES = {
+  neutral: 'text-ink-secondary',
+  navy: 'text-navy-900',
+  teal: 'text-risk-low-ink',
+  amber: 'text-risk-high-ink',
+  blue: 'text-risk-medium-ink',
+  red: 'text-risk-critical-ink',
+};
+
+export function Badge({
+  children,
+  tone = 'neutral',
+  variant = 'subtle',
+  showDot = false,
+  className = '',
+  title,
+}) {
+  let toneClass;
+  if (variant === 'plain') {
+    toneClass = `bg-transparent px-0 py-0 ${PLAIN_TONE_CLASSES[tone] || PLAIN_TONE_CLASSES.neutral}`;
+  } else if (variant === 'solid') {
+    toneClass = `rounded-[6px] border px-2.5 py-1 ${SOLID_TONE_CLASSES[tone] || SOLID_TONE_CLASSES.neutral}`;
+  } else {
+    toneClass = `rounded-[6px] border px-2.5 py-1 ${SUBTLE_TONE_CLASSES[tone] || SUBTLE_TONE_CLASSES.neutral}`;
+  }
+
+  const dotClass =
+    variant === 'solid'
+      ? 'bg-white/90'
+      : DOT_TONE_CLASSES[tone] || DOT_TONE_CLASSES.neutral;
+
   return (
     <span
       title={title}
-      className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium leading-4 whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex max-w-full shrink-0 items-center gap-1.5 font-sans text-[11.5px] font-semibold leading-none whitespace-nowrap ${toneClass} ${className}`}
     >
-      {children}
+      {showDot && (
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-[2px] ${dotClass}`} aria-hidden="true" />
+      )}
+      <span className="truncate">{children}</span>
     </span>
   );
 }

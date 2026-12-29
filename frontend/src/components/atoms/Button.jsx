@@ -1,17 +1,19 @@
 const VARIANT_CLASSES = {
   primary:
     'bg-teal-600 text-white hover:bg-teal-700 border border-teal-600 focus-visible:ring-teal-500/40',
+  navy:
+    'bg-navy-900 text-white hover:bg-navy-800 border border-navy-900 focus-visible:ring-navy-700/40',
   secondary:
-    'bg-surface-card text-ink border border-line-strong hover:bg-surface-muted focus-visible:ring-teal-500/30',
+    'bg-surface-card text-ink border border-line-strong hover:bg-surface-elevated focus-visible:ring-teal-500/35',
   ghost:
-    'bg-transparent text-ink-secondary hover:bg-surface-muted hover:text-ink border border-transparent focus-visible:ring-teal-500/30',
+    'bg-transparent text-ink-secondary hover:bg-surface-muted hover:text-ink border border-transparent focus-visible:ring-teal-500/35',
   danger:
     'bg-risk-critical text-white hover:opacity-90 border border-risk-critical focus-visible:ring-risk-critical/40',
 };
 
 const SIZE_CLASSES = {
   sm: 'h-8 px-3 text-xs gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
+  md: 'h-10 px-4 text-[13px] gap-2',
 };
 
 export function Button({
@@ -27,7 +29,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
-      className={`inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-[10px] font-medium leading-none whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {children}

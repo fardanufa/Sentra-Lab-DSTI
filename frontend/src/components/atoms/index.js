@@ -1,4 +1,5 @@
 export { Badge } from './Badge';
+export { BrandMark } from './BrandMark';
 export { Button } from './Button';
 export { DataOriginBadge } from './DataOriginBadge';
 export { Icon } from './Icon';
