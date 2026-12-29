@@ -58,7 +58,7 @@ export function LogsPage() {
         {stats.map((item) => (
           <Card key={item.label}>
             <CardContent className="flex items-center gap-3.5 pt-5">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-elevated text-teal-600 dark:text-[#5fd1c7]">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-elevated text-teal-600 dark:text-[#a78bfa]">
                 <Icon name={item.icon} size={18} strokeWidth={1.8} />
               </span>
               <div className="min-w-0">
@@ -174,7 +174,7 @@ export function LogsPage() {
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-ink-muted">Label X-Test-Id</dt>
-                  <dd className="font-semibold text-teal-600 dark:text-[#5fd1c7]">{selected.test_id}</dd>
+                  <dd className="font-semibold text-teal-600 dark:text-[#a78bfa]">{selected.test_id}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-ink-muted">Metode &amp; path</dt>

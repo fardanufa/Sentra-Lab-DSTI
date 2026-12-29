@@ -150,14 +150,14 @@ export function LoginForm({ onSubmit, loading = false, serverError = null, demoH
                   onClick={() => handleQuickFill(account)}
                   className={`flex h-9 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 ${
                     isSelected
-                      ? 'border-teal-500/60 bg-teal-600/20 text-[#7be0d7]'
+                      ? 'border-teal-500/60 bg-teal-600/20 text-[#c4b5fd]'
                       : 'border-white/12 bg-[#0d1f2e] text-slate-300 hover:border-white/25 hover:text-white'
                   }`}
                 >
                   <Icon
                     name={account.role === 'admin' ? 'Shield' : 'Users'}
                     size={13}
-                    className={isSelected ? 'text-[#5fd1c7]' : 'text-slate-400'}
+                    className={isSelected ? 'text-[#a78bfa]' : 'text-slate-400'}
                   />
                   <span className="truncate">{ROLE_LABELS[account.role] || account.role}</span>
                 </button>

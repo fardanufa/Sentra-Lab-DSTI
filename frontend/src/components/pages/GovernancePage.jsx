@@ -183,7 +183,7 @@ export function GovernancePage() {
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-muted">
-                    <span className="font-semibold text-teal-600 dark:text-[#5fd1c7]">
+                    <span className="font-semibold text-teal-600 dark:text-[#a78bfa]">
                       {ACTION_LABELS[item.action] || item.action}
                     </span>
                     <span className="tabular-nums">{item.asset_id}</span>

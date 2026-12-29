@@ -9,6 +9,7 @@ export function DashboardLayout({ user, onLogout, children }) {
   return (
     <div className="flex h-screen overflow-hidden bg-surface-app text-ink">
       <Sidebar
+        user={user}
         userRole={user?.role}
         collapsed={sidebarCollapsed}
         isOpen={sidebarOpen}

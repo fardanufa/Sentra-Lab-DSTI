@@ -89,7 +89,7 @@ export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
               cy="56"
               r={RING_RADIUS}
               fill="none"
-              stroke="#0d7a72"
+              stroke="#6b5ce7"
               strokeWidth="10"
               strokeLinecap="round"
               strokeDasharray={RING_CIRCUMFERENCE}
@@ -110,7 +110,7 @@ export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
       </div>
 
       <p className="mt-5 border-t border-line-subtle pt-3 text-[12px] font-semibold text-ink-secondary">
-        <span className="text-teal-600 dark:text-[#5fd1c7]">{Math.round(safeRatio * 100)}%</span> layanan berada pada level rendah atau sedang.
+        <span className="text-teal-600 dark:text-[#a78bfa]">{Math.round(safeRatio * 100)}%</span> layanan berada pada level rendah atau sedang.
       </p>
     </section>
   );

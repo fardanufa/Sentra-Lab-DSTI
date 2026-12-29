@@ -58,7 +58,7 @@ export function RisksPage() {
         <Card>
           <CardContent className="pt-5">
             <p className="text-[12px] font-medium text-ink-muted">Formula laboratorium</p>
-            <p className="tabular-nums mt-2 text-[14px] font-semibold text-teal-600 dark:text-[#5fd1c7]">
+            <p className="tabular-nums mt-2 text-[14px] font-semibold text-teal-600 dark:text-[#a78bfa]">
               Skor = (0,50 × V + 0,30 × K + 0,20 × U) × 100
             </p>
           </CardContent>

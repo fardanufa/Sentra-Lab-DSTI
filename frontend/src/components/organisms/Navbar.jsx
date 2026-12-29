@@ -88,7 +88,7 @@ export function Navbar({
   }
 
   const iconButtonClass =
-    'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-elevated text-ink-secondary shadow-[0_1px_2px_rgba(17,36,50,0.04)] transition-colors hover:border-teal-500/40 hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-600/15 dark:hover:text-[#5fd1c7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40';
+    'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-elevated text-ink-secondary shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-teal-500/40 hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-600/20 dark:hover:text-[#c4b5fd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40';
 
   return (
     <header className="sticky top-0 z-30 shrink-0 border-b border-line/80 bg-surface-card/95 px-4 backdrop-blur-sm lg:px-6">
@@ -193,7 +193,7 @@ export function Navbar({
                     <button
                       type="button"
                       onClick={markAllRead}
-                      className="inline-flex items-center gap-1 text-[11.5px] font-medium text-teal-600 hover:underline dark:text-[#5fd1c7]"
+                      className="inline-flex items-center gap-1 text-[11.5px] font-medium text-teal-600 hover:underline dark:text-[#a78bfa]"
                     >
                       <Icon name="CheckCheck" size={13} />
                       <span>Tandai dibaca</span>
@@ -248,7 +248,7 @@ export function Navbar({
               className="flex h-9 items-center gap-2 rounded-xl border border-line bg-surface-card px-1.5 shadow-[0_1px_2px_rgba(17,36,50,0.04)] transition-colors hover:border-teal-500/40 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 sm:px-2.5"
             >
               <span
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-navy-900 to-teal-700 text-[11px] font-bold text-white"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 text-[11px] font-bold text-white"
                 aria-hidden="true"
               >
                 {getInitials(user?.name || roleLabel)}
@@ -258,7 +258,7 @@ export function Navbar({
                   {user?.name || roleLabel}
                 </span>
                 <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-ink-muted">
-                  <Icon name="ShieldCheck" size={11.5} className="text-teal-600 dark:text-[#5fd1c7]" />
+                  <Icon name="ShieldCheck" size={11.5} className="text-teal-600 dark:text-[#a78bfa]" />
                   <span>{roleLabel}</span>
                 </span>
               </span>
@@ -286,7 +286,7 @@ export function Navbar({
                       {user.email}
                     </p>
                   )}
-                  <p className="mt-1.5 text-[11.5px] font-medium text-teal-700 dark:text-[#5fd1c7]">
+                  <p className="mt-1.5 text-[11.5px] font-medium text-teal-700 dark:text-[#c4b5fd]">
                     {roleLabel}
                     {user?.unit_name ? (
                       <span className="text-ink-muted"> &middot; {user.unit_name}</span>

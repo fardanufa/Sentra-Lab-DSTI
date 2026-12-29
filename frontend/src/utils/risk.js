@@ -30,7 +30,7 @@ export const RISK_LEVELS = {
     key: 'rendah',
     label: 'Rendah',
     range: '0–24,99',
-    color: '#0d7a72',
+    color: '#6b5ce7',
     dotClass: 'bg-risk-low',
     textClass: 'text-risk-low',
     bgClass: 'bg-risk-low-bg',

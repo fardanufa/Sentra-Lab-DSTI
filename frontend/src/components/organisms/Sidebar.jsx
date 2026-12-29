@@ -1,8 +1,18 @@
 import { Link, NavLink } from 'react-router-dom';
-import { APP_NAME, NAV_ITEMS } from '../../utils/constants';
+import { APP_NAME, NAV_ITEMS, ROLE_LABELS } from '../../utils/constants';
 import { BrandMark, Icon } from '../atoms';
 
 const GROUP_ORDER = ['Pemantauan', 'Risiko & Tata Kelola', 'Administrasi'];
+
+function getInitials(name) {
+  if (!name) return 'SL';
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+}
 
 function NavItemLink({ item, collapsed, onClose }) {
   return (
@@ -37,7 +47,7 @@ function NavItemLink({ item, collapsed, onClose }) {
               strokeWidth={isActive ? 2 : 1.75}
               className={
                 isActive
-                  ? 'text-teal-600 dark:text-[#5fd1c7]'
+                  ? 'text-teal-600 dark:text-[#a78bfa]'
                   : 'text-ink-muted dark:text-slate-400'
               }
             />
@@ -49,11 +59,12 @@ function NavItemLink({ item, collapsed, onClose }) {
   );
 }
 
-function SidebarNavContent({ visibleItems, collapsed, onClose, onLogout }) {
+function SidebarNavContent({ user, visibleItems, collapsed, onClose, onLogout }) {
   const groups = GROUP_ORDER.map((groupName) => ({
     label: groupName,
     items: visibleItems.filter((item) => item.group === groupName),
   })).filter((group) => group.items.length > 0);
+  const roleLabel = ROLE_LABELS[user?.role] || 'Pengguna';
 
   return (
     <div className="flex min-h-full flex-col">
@@ -73,7 +84,7 @@ function SidebarNavContent({ visibleItems, collapsed, onClose, onLogout }) {
               <span className="block truncate font-display text-[15.5px] font-bold tracking-[-0.02em] text-ink dark:text-white">
                 {APP_NAME}
               </span>
-              <span className="block text-[11px] font-medium text-teal-700 dark:text-[#6ccbc2]">
+              <span className="block text-[11px] font-medium text-teal-600 dark:text-[#a78bfa]">
                 Keamanan Siber Lab
               </span>
             </div>
@@ -105,16 +116,26 @@ function SidebarNavContent({ visibleItems, collapsed, onClose, onLogout }) {
         </div>
       </nav>
 
-      <div className="mt-auto space-y-2.5 border-t border-line p-3 dark:border-white/10">
-        {!collapsed && (
-          <div className="rounded-xl border border-line bg-surface-elevated px-3 py-2.5 text-[11px] leading-relaxed text-ink-secondary dark:border-teal-500/20 dark:bg-navy-800/80 dark:text-slate-300">
-            <div className="flex items-center gap-2 font-semibold text-ink dark:text-white">
-              <span className="h-2 w-2 shrink-0 rounded-[2px] bg-teal-600 dark:bg-teal-500" aria-hidden="true" />
-              <span>Lingkungan Uji Terisolasi</span>
+      <div className="mt-auto space-y-2 border-t border-line p-3 dark:border-white/10">
+        {!collapsed && user && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface-elevated px-3 py-2.5 dark:border-white/10 dark:bg-navy-800/70">
+            <span
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[11.5px] font-bold text-white"
+              aria-hidden="true"
+            >
+              {getInitials(user.name || roleLabel)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[12.5px] font-semibold leading-tight text-ink dark:text-white">
+                {user.name || roleLabel}
+              </p>
+              <p className="truncate text-[11px] text-ink-muted dark:text-slate-400">
+                {user.email || roleLabel}
+              </p>
             </div>
-            <p className="mt-1 text-ink-muted dark:text-slate-400">
-              Otorisasi diverifikasi backend per peran dan unit.
-            </p>
+            <span className="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700 dark:bg-teal-600/20 dark:text-[#c4b5fd]">
+              {roleLabel}
+            </span>
           </div>
         )}
 
@@ -142,17 +163,18 @@ function SidebarNavContent({ visibleItems, collapsed, onClose, onLogout }) {
   );
 }
 
-export function Sidebar({ userRole, collapsed = false, isOpen, onClose, onLogout }) {
+export function Sidebar({ user, userRole, collapsed = false, isOpen, onClose, onLogout }) {
   const visibleItems = NAV_ITEMS.filter((item) => !userRole || item.roles.includes(userRole));
 
   return (
     <>
       <aside
-        className={`hidden shrink-0 flex-col border-r border-line bg-surface-card transition-all duration-200 dark:border-white/10 dark:bg-[#091722] lg:flex ${
+        className={`hidden shrink-0 flex-col border-r border-line bg-surface-card transition-all duration-200 dark:border-white/10 dark:bg-[#0f172a] lg:flex ${
           collapsed ? 'w-[68px]' : 'w-[252px]'
         }`}
       >
         <SidebarNavContent
+          user={user}
           visibleItems={visibleItems}
           collapsed={collapsed}
           onClose={onClose}
@@ -168,11 +190,11 @@ export function Sidebar({ userRole, collapsed = false, isOpen, onClose, onLogout
           aria-label="Menu navigasi"
         >
           <div
-            className="fixed inset-0 bg-[#07121b]/70 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#0b1120]/70 backdrop-blur-[2px]"
             onClick={onClose}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex h-full w-72 max-w-[82vw] flex-col border-r border-line bg-surface-card shadow-xl dark:border-white/10 dark:bg-[#091722]">
+          <aside className="relative z-10 flex h-full w-72 max-w-[82vw] flex-col border-r border-line bg-surface-card shadow-xl dark:border-white/10 dark:bg-[#0f172a]">
             <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-line px-4 dark:border-white/10">
               <div className="flex items-center gap-2.5">
                 <BrandMark size={26} />
@@ -191,6 +213,7 @@ export function Sidebar({ userRole, collapsed = false, isOpen, onClose, onLogout
             </div>
             <div className="flex-1 overflow-y-auto">
               <SidebarNavContent
+                user={user}
                 visibleItems={visibleItems}
                 collapsed={false}
                 onClose={onClose}

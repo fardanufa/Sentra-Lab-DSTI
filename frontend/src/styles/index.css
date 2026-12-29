@@ -3,17 +3,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Official SENTRA LAB Palette */
-  --color-navy-950: #0c1a24;
-  --color-navy-900: #112432;
-  --color-navy-800: #193244;
-  --color-navy-700: #23435a;
+  /* Primary Indigo-Violet Palette (matched to reference UI) */
+  --color-navy-950: #0b1220;
+  --color-navy-900: #131c2e;
+  --color-navy-800: #1c2740;
+  --color-navy-700: #283655;
 
-  --color-teal-700: #0a5f59;
-  --color-teal-600: #0d7a72;
-  --color-teal-500: #14938a;
-  --color-teal-100: #d9eeec;
-  --color-teal-50: #edf6f5;
+  --color-teal-700: #5848d6;
+  --color-teal-600: #6b5ce7;
+  --color-teal-500: #7c6ef0;
+  --color-teal-100: #e7e4fc;
+  --color-teal-50: #f2f0ff;
 
   /* Dynamic Surfaces */
   --color-surface-app: var(--surface-app);
@@ -52,7 +52,7 @@
   --color-risk-low-bg: var(--risk-low-bg);
   --color-risk-low-border: var(--risk-low-border);
 
-  --color-status-online: #14938a;
+  --color-status-online: #6b5ce7;
   --color-status-offline: #c94747;
 
   /* Clean Humanist Sans Typography */
@@ -66,80 +66,80 @@
 
 :root {
   color-scheme: light;
-  --surface-app: #f3f6f7;
+  --surface-app: #f4f6fa;
   --surface-card: #ffffff;
-  --surface-elevated: #f7f9fa;
-  --surface-muted: #eef3f5;
+  --surface-elevated: #f8f9fc;
+  --surface-muted: #eef1f6;
 
-  --line: #dce3e7;
-  --line-subtle: #e9eff2;
-  --line-strong: #c4cfd5;
+  --line: #e2e7f0;
+  --line-subtle: #edf1f7;
+  --line-strong: #cbd5e1;
 
-  --ink: #172733;
-  --ink-secondary: #4a5d6a;
-  --ink-muted: #627582;
+  --ink: #151f30;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
 
-  --risk-critical: #a33232;
-  --risk-critical-ink: #8e2929;
-  --risk-critical-bg: #fbeded;
-  --risk-critical-border: #ecc9c9;
+  --risk-critical: #b93838;
+  --risk-critical-ink: #992929;
+  --risk-critical-bg: #fef1f1;
+  --risk-critical-border: #f5cece;
 
-  --risk-high: #a45f12;
-  --risk-high-ink: #8a4f0d;
-  --risk-high-bg: #fcf4e8;
-  --risk-high-border: #ecd4b2;
+  --risk-high: #b46416;
+  --risk-high-ink: #924e0c;
+  --risk-high-bg: #fef6ea;
+  --risk-high-border: #f3d8b4;
 
-  --risk-medium: #2c6291;
-  --risk-medium-ink: #214f77;
-  --risk-medium-bg: #edf4fa;
-  --risk-medium-border: #c8daea;
+  --risk-medium: #3b63a8;
+  --risk-medium-ink: #2b4d88;
+  --risk-medium-bg: #eff4fc;
+  --risk-medium-border: #cad8f0;
 
-  --risk-low: #0d7a72;
-  --risk-low-ink: #095953;
-  --risk-low-bg: #ebf6f5;
-  --risk-low-border: #c4e2de;
+  --risk-low: #6b5ce7;
+  --risk-low-ink: #4c3ec7;
+  --risk-low-bg: #f2f0ff;
+  --risk-low-border: #d7d2fc;
 
-  --card-shadow: 0 1px 2px rgba(17, 36, 50, 0.04), 0 8px 24px -14px rgba(17, 36, 50, 0.10);
-  --card-shadow-hover: 0 2px 6px rgba(17, 36, 50, 0.06), 0 14px 28px -14px rgba(17, 36, 50, 0.14);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.08);
+  --card-shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.05), 0 12px 26px -12px rgba(15, 23, 42, 0.12);
 }
 
 .dark {
   color-scheme: dark;
-  --surface-app: #07121b;
-  --surface-card: #0d1d2b;
-  --surface-elevated: #112434;
-  --surface-muted: #162c3f;
+  --surface-app: #0b1120;
+  --surface-card: #111a2e;
+  --surface-elevated: #16223a;
+  --surface-muted: #1d2b47;
 
-  --line: #1f384c;
-  --line-subtle: #182d3e;
-  --line-strong: #2c4a62;
+  --line: #233252;
+  --line-subtle: #1b2842;
+  --line-strong: #31446b;
 
-  --ink: #eef4f7;
-  --ink-secondary: #a8bac7;
-  --ink-muted: #7f95a5;
+  --ink: #eef2ff;
+  --ink-secondary: #b4c0d9;
+  --ink-muted: #8496b8;
 
-  --risk-critical: #e06c6c;
+  --risk-critical: #e56b6f;
   --risk-critical-ink: #fca5a5;
-  --risk-critical-bg: rgba(163, 50, 50, 0.18);
-  --risk-critical-border: rgba(224, 108, 108, 0.35);
+  --risk-critical-bg: rgba(185, 56, 56, 0.2);
+  --risk-critical-border: rgba(229, 107, 111, 0.35);
 
   --risk-high: #eab354;
   --risk-high-ink: #fcd34d;
-  --risk-high-bg: rgba(164, 95, 18, 0.18);
+  --risk-high-bg: rgba(180, 100, 22, 0.2);
   --risk-high-border: rgba(234, 179, 84, 0.35);
 
   --risk-medium: #60a5fa;
   --risk-medium-ink: #93c5fd;
-  --risk-medium-bg: rgba(44, 98, 145, 0.2);
-  --risk-medium-border: rgba(96, 165, 250, 0.32);
+  --risk-medium-bg: rgba(59, 99, 168, 0.22);
+  --risk-medium-border: rgba(96, 165, 250, 0.35);
 
-  --risk-low: #2dd4bf;
-  --risk-low-ink: #7be0d7;
-  --risk-low-bg: rgba(13, 122, 114, 0.2);
-  --risk-low-border: rgba(45, 212, 191, 0.32);
+  --risk-low: #8b7cf6;
+  --risk-low-ink: #c4b5fd;
+  --risk-low-bg: rgba(107, 92, 231, 0.2);
+  --risk-low-border: rgba(167, 139, 250, 0.35);
 
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), 0 10px 24px -14px rgba(0, 0, 0, 0.45);
-  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 28px -14px rgba(0, 0, 0, 0.55);
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 10px 24px -14px rgba(0, 0, 0, 0.5);
+  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.4), 0 16px 28px -14px rgba(0, 0, 0, 0.6);
 }
 
 @layer base {

@@ -25,7 +25,7 @@ function SpaceOrbitalScene() {
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 22% 24%, rgba(20, 147, 138, 0.28) 0%, rgba(17, 36, 50, 0.55) 40%, rgba(7, 18, 27, 0.98) 80%)',
+            'radial-gradient(circle at 22% 24%, rgba(107, 92, 231, 0.3) 0%, rgba(30, 41, 79, 0.55) 42%, rgba(11, 17, 32, 0.98) 80%)',
         }}
       />
 
@@ -37,19 +37,19 @@ function SpaceOrbitalScene() {
       >
         <defs>
           <radialGradient id="sentraPlanetGrad" cx="38%" cy="32%" r="65%">
-            <stop offset="0%" stopColor="#6ccbc2" />
-            <stop offset="45%" stopColor="#14938a" />
-            <stop offset="82%" stopColor="#0c3b46" />
-            <stop offset="100%" stopColor="#07121b" />
+            <stop offset="0%" stopColor="#c4b5fd" />
+            <stop offset="45%" stopColor="#6b5ce7" />
+            <stop offset="82%" stopColor="#2e256d" />
+            <stop offset="100%" stopColor="#0b1120" />
           </radialGradient>
           <radialGradient id="sentraMoonGrad" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stopColor="#2c6291" stopOpacity="0.9" />
-            <stop offset="65%" stopColor="#193244" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#0c1a24" stopOpacity="0.95" />
+            <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.85" />
+            <stop offset="65%" stopColor="#1e293b" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#0b1120" stopOpacity="0.95" />
           </radialGradient>
           <linearGradient id="sentraCometGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#5fd1c7" stopOpacity="0" />
-            <stop offset="100%" stopColor="#dce3e7" stopOpacity="0.65" />
+            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0" />
+            <stop offset="100%" stopColor="#e0e7ff" stopOpacity="0.65" />
           </linearGradient>
         </defs>
 
@@ -70,7 +70,7 @@ function SpaceOrbitalScene() {
           rx="320"
           ry="74"
           transform="rotate(-18 175 210)"
-          stroke="#5fd1c7"
+          stroke="#a78bfa"
           strokeOpacity="0.28"
           strokeWidth="1.4"
         />
@@ -80,7 +80,7 @@ function SpaceOrbitalScene() {
           rx="365"
           ry="88"
           transform="rotate(-18 175 210)"
-          stroke="#dce3e7"
+          stroke="#e0e7ff"
           strokeOpacity="0.14"
           strokeWidth="1"
           strokeDasharray="4 8"
@@ -88,11 +88,11 @@ function SpaceOrbitalScene() {
 
         {/* Secondary Deep-Navy Orbital Sphere */}
         <circle cx="515" cy="410" r="82" fill="url(#sentraMoonGrad)" />
-        <circle cx="515" cy="410" r="108" stroke="#14938a" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 6" />
+        <circle cx="515" cy="410" r="108" stroke="#6b5ce7" strokeOpacity="0.24" strokeWidth="1" strokeDasharray="3 6" />
 
         {/* Radar signal node */}
-        <circle cx="715" cy="310" r="12" stroke="#14938a" strokeOpacity="0.38" strokeWidth="1" />
-        <circle cx="715" cy="310" r="3.5" fill="#5fd1c7" />
+        <circle cx="715" cy="310" r="12" stroke="#6b5ce7" strokeOpacity="0.4" strokeWidth="1" />
+        <circle cx="715" cy="310" r="3.5" fill="#a78bfa" />
       </svg>
 
       {/* Smooth edge fade into right / bottom form area */}
@@ -136,7 +136,7 @@ export function AuthLayout({ children }) {
         <div className="relative z-10 hidden max-w-md lg:block">
           <p className="font-display text-3xl font-extrabold uppercase leading-[1.1] tracking-[-0.02em] text-white xl:text-[38px]">
             PANTAU ASET &amp;
-            <span className="block text-[#5fd1c7]">RISIKO SIBER.</span>
+            <span className="block text-[#a78bfa]">RISIKO SIBER.</span>
           </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-300/85">
             Platform pemantauan layanan dan penilaian risiko keamanan laboratorium terisolasi.

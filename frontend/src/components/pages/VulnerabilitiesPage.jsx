@@ -140,7 +140,7 @@ export function VulnerabilitiesPage() {
                     {item.hostname} &middot; {item.unit_name} &middot; {item.description}
                   </p>
                   {item.remediation_evidence && (
-                    <p className="pt-0.5 text-[12px] font-medium text-teal-600 dark:text-[#5fd1c7]">
+                    <p className="pt-0.5 text-[12px] font-medium text-teal-600 dark:text-[#a78bfa]">
                       Bukti: {item.remediation_evidence}
                     </p>
                   )}

@@ -44,8 +44,8 @@ export function AvailabilityGauge({ services = [], origin, delayMs = 250 }) {
         >
           <defs>
             <linearGradient id="sentraGaugeTeal" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#0a5f59" />
-              <stop offset="100%" stopColor="#14938a" />
+              <stop offset="0%" stopColor="#5848d6" />
+              <stop offset="100%" stopColor="#8b7cf6" />
             </linearGradient>
           </defs>
           <path

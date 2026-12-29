@@ -39,7 +39,7 @@ export function ModulePlaceholderPage({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 88% 25%, rgba(20, 147, 138, 0.25) 0%, rgba(17, 36, 50, 0.4) 44%, rgba(7, 18, 27, 0.96) 82%)',
+              'radial-gradient(circle at 88% 25%, rgba(124, 110, 240, 0.25) 0%, rgba(30, 41, 79, 0.4) 44%, rgba(11, 17, 32, 0.96) 82%)',
           }}
           aria-hidden="true"
         />
@@ -58,24 +58,24 @@ export function ModulePlaceholderPage({
           className="pointer-events-none absolute -right-6 -bottom-10 h-[220px] w-[320px]"
           aria-hidden="true"
         >
-          <circle cx="240" cy="170" r="56" stroke="#14938a" strokeOpacity="0.4" strokeWidth="1.2" />
+          <circle cx="240" cy="170" r="56" stroke="#8b7cf6" strokeOpacity="0.4" strokeWidth="1.2" />
           <circle
             cx="240"
             cy="170"
             r="102"
-            stroke="#14938a"
+            stroke="#8b7cf6"
             strokeOpacity="0.3"
             strokeWidth="1"
             strokeDasharray="4 6"
           />
-          <circle cx="240" cy="170" r="148" stroke="#dce3e7" strokeOpacity="0.16" strokeWidth="1" />
-          <circle cx="240" cy="170" r="4" fill="#5fd1c7" />
+          <circle cx="240" cy="170" r="148" stroke="#e0e7ff" strokeOpacity="0.16" strokeWidth="1" />
+          <circle cx="240" cy="170" r="4" fill="#c4b5fd" />
         </svg>
 
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/35 bg-teal-500/15 px-3 py-1 text-[11.5px] font-semibold leading-none text-[#7be0d7]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/35 bg-teal-500/15 px-3 py-1 text-[11.5px] font-semibold leading-none text-[#c4b5fd]">
                 <Icon name={icon} size={13} strokeWidth={2} />
                 <span>Modul SENTRA LAB</span>
               </span>

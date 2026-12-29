@@ -72,8 +72,8 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
             <AreaChart data={series} margin={{ top: 10, right: 10, left: -12, bottom: 2 }}>
               <defs>
                 <linearGradient id="sentraTealArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0d7a72" stopOpacity={0.28} />
-                  <stop offset="100%" stopColor="#0d7a72" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="#6b5ce7" stopOpacity={0.26} />
+                  <stop offset="100%" stopColor="#6b5ce7" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke="var(--line-subtle)" strokeDasharray="3 4" />
@@ -93,16 +93,16 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
                 allowDecimals={false}
               />
               <Tooltip
-                cursor={{ stroke: '#0d7a72', strokeWidth: 1.5, strokeDasharray: '3 3' }}
+                cursor={{ stroke: '#6b5ce7', strokeWidth: 1.5, strokeDasharray: '3 3' }}
                 content={<CustomTooltip />}
               />
               <Area
                 type="monotone"
                 dataKey="requests"
-                stroke="#0d7a72"
+                stroke="#6b5ce7"
                 strokeWidth={2.5}
                 fill="url(#sentraTealArea)"
-                activeDot={{ r: 5, fill: '#0d7a72', stroke: '#ffffff', strokeWidth: 2 }}
+                activeDot={{ r: 5, fill: '#6b5ce7', stroke: '#ffffff', strokeWidth: 2 }}
                 isAnimationActive
                 animationDuration={850}
                 animationEasing="ease-out"

@@ -267,7 +267,7 @@ export function AssetsPage() {
                       >
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-teal-600 dark:text-[#5fd1c7]">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-teal-600 dark:text-[#a78bfa]">
                               <Icon name="Globe" size={16} strokeWidth={1.8} />
                             </span>
                             <div className="min-w-0">
@@ -380,7 +380,7 @@ export function AssetsPage() {
                 </div>
                 <div className="col-span-2">
                   <dt className="text-ink-muted">Endpoint monitoring</dt>
-                  <dd className="mt-0.5 break-all font-semibold text-teal-600 dark:text-[#5fd1c7]">
+                  <dd className="mt-0.5 break-all font-semibold text-teal-600 dark:text-[#a78bfa]">
                     {selected.endpoint}
                   </dd>
                 </div>
