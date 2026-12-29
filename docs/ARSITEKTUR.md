@@ -122,6 +122,14 @@ Tabel utama sesuai dokumen:
 
 Kebijakan kualitas: foreign key, constraint unik pada `event_id`, index pada `asset_id` dan `event_at`, timestamp UTC. Retensi awal event mentah 30 hari; backup database harian selama pengujian.
 
+Implementasi Tahap 2 (`db/schema.sql`, `db/seed.sql`, `docker-compose.yml`):
+
+- ID aset dan agen berupa teks sesuai contoh dokumen (`AST-001`, `VM-T01`); `users`, `units`, dan `vulnerabilities` memakai ID numerik.
+- Tiga aset dummy (`AST-001`, `AST-002`, `AST-003`) dipetakan ke agen di `asset_agents` (`VM-T01` untuk akademik & portal, `VM-T02` untuk layanan). 27 aset lain berstatus terdaftar saja.
+- `assets.endpoint` berisi URL yang dicek scheduler; tiga aset terpantau memakai `http://<hostname>/health`.
+- Password seed di-hash bcrypt (`pgcrypto`); `agents.token_hash` memakai SHA-256 dari token agen. Ganti nilai token/hash saat deploy.
+- Jaringan Compose `internal` memakai subnet `172.28.0.0/24` (di dalam `172.16.0.0/12`) agar scheduler dapat menjangkau health tunnel VM-APP lewat `host.docker.internal`.
+
 ## 7. API dan RBAC
 
 Endpoint sesuai dokumen:

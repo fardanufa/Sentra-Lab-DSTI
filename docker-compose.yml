@@ -1,8 +1,60 @@
-# Placeholder — stack aplikasi SENTRA LAB akan diisi pada Tahap 2.
-# Rencana layanan:
-#   db         PostgreSQL 16 (internal 5432, tidak dipublikasikan ke host)
-#   api        Express API (internal 5000, hanya lewat jaringan internal)
-#   scheduler  Worker health check tiap 30 detik (timeout 5 detik)
-#   web        Nginx reverse proxy 443 (SPA + /api/) dengan TLS CA lokal
-#
+# Stack aplikasi SENTRA LAB (Tahap 2).
+# Layanan: db (PostgreSQL 16), api (Express). scheduler & web menyusul di T2-10/T2-11.
 # Secret asli disimpan di .env (di-ignore, tidak di-commit). Lihat .env.example.
+
+name: sentra-lab
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "timezone=UTC"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sentra_lab}
+      POSTGRES_USER: ${POSTGRES_USER:-sentra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-5000}
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-sentra_lab}
+      POSTGRES_USER: ${POSTGRES_USER:-sentra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}
+      DATABASE_URL: postgres://${POSTGRES_USER:-sentra}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di .env}@db:5432/${POSTGRES_DB:-sentra_lab}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET wajib diisi di .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      AGENT_TOKEN_VM_T01: ${AGENT_TOKEN_VM_T01:?AGENT_TOKEN_VM_T01 wajib diisi di .env}
+      AGENT_TOKEN_VM_T02: ${AGENT_TOKEN_VM_T02:?AGENT_TOKEN_VM_T02 wajib diisi di .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - internal
+
+volumes:
+  pgdata:
+
+networks:
+  internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

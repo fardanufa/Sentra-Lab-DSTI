@@ -7,7 +7,7 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 | Milestone | Fokus | Status |
 |---|---|---|
 | Tahap 1 — Persiapan Lab | 3 VM, host-only network, domain `.test`, Nginx, website dummy, `/health`, TLS + CA lokal, snapshot baseline | ✅ Selesai (snapshot `baseline-20261228` dibuat 28 Des 2026) |
-| Tahap 2 — Backend & DB | Schema, seed, auth, RBAC, API CRUD, audit log, scheduler | ⬜ Belum mulai |
+| Tahap 2 — Backend & DB | Schema, seed, auth, RBAC, API CRUD, audit log, scheduler | Sedang berjalan (T2-01–T2-03 selesai) |
 | Tahap 3 — Integrasi Data | Collector Python di T01/T02, generate request lokal, verifikasi parsing/retry/ingestion | ⬜ Belum mulai |
 | Tahap 4 — Frontend | Integrasi API, dashboard, log monitoring, aset, temuan, tata kelola, risiko | ⬜ Belum mulai |
 | Tahap 5 — Validasi | Uji fungsi, data, keamanan akses, integrasi antarmesin, kinerja, dokumentasi hasil | ⬜ Belum mulai |
@@ -15,16 +15,16 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 ## Prasyarat Teknis Sebelum Tahap 2
 
 - [x] Verifikasi koneksi **VM-APP → `192.168.56.11:80` dan `192.168.56.12:80`** — tidak bisa (host-only berbeda). **Solusi (28 Des 2026):** reverse SSH health tunnel `127.0.0.1:8081` → VM-T01:80 dan `127.0.0.1:8082` → VM-T02:80, terverifikasi `GET /health` 200 untuk ketiga situs. Scheduler wajib memakai tunnel ini (dengan header `Host` sesuai aset).
-- [ ] Pastikan 2 anggota lain sudah menjadi collaborator repo GitHub.
-- [ ] Aktifkan secret scanning + push protection di GitHub (repo publik).
-- [ ] Siapkan `.env.example` dan strategi penyimpanan secret di luar repo.
+- [x] Pastikan 2 anggota lain sudah menjadi collaborator repo GitHub.
+- [x] Aktifkan secret scanning + push protection di GitHub (repo publik).
+- [x] Siapkan `.env.example` dan strategi penyimpanan secret di luar repo.
 
 ## Tahap 0 — Konvensi & Tooling
 
 Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per file kode**. Detail ada di [`KONVENSI_KODE.md`](KONVENSI_KODE.md).
 
 - [x] **T0-01** Dokumentasikan konvensi atomic design dan batas 1000 baris per file kode (`docs/KONVENSI_KODE.md`).
-- [ ] **T0-02** Buat skrip pemeriksa batas baris + workflow GitHub Actions `quality` (gagal jika file kode > 1000 baris) dan aturan ESLint `max-lines`.
+- [x] **T0-02** Buat skrip pemeriksa batas baris (`scripts/check-line-limit.js`), workflow GitHub Actions `.github/workflows/quality.yml` (gagal jika file kode > 1000 baris), dan konfigurasi `eslint.config.mjs` (`max-lines` 1000; aktif di CI saat ESLint terpasang).
 
 ## Tahap 2 — Backend & DB
 
@@ -59,9 +59,9 @@ Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per fi
 
 ### Daftar Issue Awal
 
-- [ ] **T2-01** Siapkan `docker-compose.yml`, `.env.example`, Dockerfile backend, dan konfigurasi jaringan internal.
-- [ ] **T2-02** Buat schema PostgreSQL (10+ tabel), foreign key, unique constraint `event_id`, index `asset_id`/`event_at`, timestamp UTC.
-- [ ] **T2-03** Buat seed: 5 unit, 10 user, 30 aset, 2 agen, 8 temuan sintetis, mapping `asset_agents`.
+- [x] **T2-01** Siapkan `docker-compose.yml` (`db` + `api`, jaringan internal `172.28.0.0/24`), `.env.example`, Dockerfile backend. Layanan `scheduler` dan `web` menyusul di `T2-10`/`T2-11`.
+- [x] **T2-02** Buat schema PostgreSQL (`db/schema.sql`, 11 tabel), foreign key, unique constraint `event_id`, index `asset_id`/`event_at`, timestamp UTC.
+- [x] **T2-03** Buat seed (`db/seed.sql`): 5 unit, 10 user, 30 aset, 2 agen, 8 temuan sintetis, mapping `asset_agents`.
 - [ ] **T2-04** Implementasi login (JWT) + hash password + middleware RBAC (`admin`, `pic`, `viewer`).
 - [ ] **T2-05** Implementasi audit log + helper pencatatan aktivitas.
 - [ ] **T2-06** Implementasi API aset (GET/POST/PATCH) dengan otorisasi unit dan histori.
