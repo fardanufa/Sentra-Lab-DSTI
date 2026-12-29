@@ -12,7 +12,7 @@ export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
 
   const total = RISK_ORDER.reduce((sum, level) => sum + (countByLevel[level] || 0), 0);
   const maxCount = Math.max(1, ...RISK_ORDER.map((level) => countByLevel[level] || 0));
-  const safeCount = (countByLevel.low || 0) + (countByLevel.medium || 0);
+  const safeCount = (countByLevel.rendah || 0) + (countByLevel.sedang || 0);
   const safeRatio = total > 0 ? safeCount / total : 0;
   const ringOffset = RING_CIRCUMFERENCE * (1 - safeRatio);
 

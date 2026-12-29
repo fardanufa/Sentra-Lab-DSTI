@@ -55,7 +55,7 @@ export function TrafficBarPanel({ series = [], delayMs = 390 }) {
         </p>
       </div>
 
-      <div className="relative z-10 h-[168px] w-full rounded-xl border border-white/10 bg-[#060e16]/85 px-3 pt-4 pb-2">
+      <div className="relative z-10 h-[180px] w-full rounded-xl border border-white/10 bg-[#060e16]/85 px-3 pt-4 pb-2">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={series} margin={{ top: 4, right: 2, left: 2, bottom: 0 }}>
             <XAxis

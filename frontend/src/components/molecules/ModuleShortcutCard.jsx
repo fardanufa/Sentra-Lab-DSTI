@@ -5,28 +5,15 @@ export function ModuleShortcutCard({ to, icon, title, description }) {
   return (
     <Link
       to={to}
-      className="group flex h-full items-start justify-between gap-3 bg-surface-card px-5 py-[18px] transition-colors duration-150 hover:bg-surface-elevated/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500/60"
+      className="surface-card surface-card-interactive group flex h-full flex-col items-center gap-2 rounded-xl px-4 py-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
     >
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-elevated text-ink-secondary transition-colors duration-150 group-hover:border-teal-100 group-hover:bg-teal-50 group-hover:text-teal-700">
-          <Icon name={icon} size={16} strokeWidth={1.65} />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[13px] font-medium leading-snug tracking-[-0.01em] text-ink">
-            {title}
-          </p>
-          <p className="mt-1 text-[12px] leading-snug text-ink-muted">
-            {description}
-          </p>
-        </div>
+      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-elevated text-teal-700 transition-transform duration-150 group-hover:scale-105 group-hover:border-teal-500/35 group-hover:bg-teal-50">
+        <Icon name={icon} size={17} strokeWidth={1.85} />
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-[12.5px] font-bold leading-snug text-ink">{title}</p>
+        <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-ink-muted">{description}</p>
       </div>
-
-      <Icon
-        name="ArrowUpRight"
-        size={15}
-        strokeWidth={1.65}
-        className="mt-1 shrink-0 text-ink-muted transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-teal-700"
-      />
     </Link>
   );
 }

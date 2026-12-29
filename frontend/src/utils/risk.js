@@ -1,6 +1,6 @@
 export const RISK_LEVELS = {
-  critical: {
-    key: 'critical',
+  kritis: {
+    key: 'kritis',
     label: 'Kritis',
     range: '75–100',
     color: '#a33232',
@@ -8,8 +8,8 @@ export const RISK_LEVELS = {
     textClass: 'text-risk-critical',
     bgClass: 'bg-risk-critical-bg',
   },
-  high: {
-    key: 'high',
+  tinggi: {
+    key: 'tinggi',
     label: 'Tinggi',
     range: '50–74,99',
     color: '#a45f12',
@@ -17,8 +17,8 @@ export const RISK_LEVELS = {
     textClass: 'text-risk-high',
     bgClass: 'bg-risk-high-bg',
   },
-  medium: {
-    key: 'medium',
+  sedang: {
+    key: 'sedang',
     label: 'Sedang',
     range: '25–49,99',
     color: '#2c6291',
@@ -26,8 +26,8 @@ export const RISK_LEVELS = {
     textClass: 'text-risk-medium',
     bgClass: 'bg-risk-medium-bg',
   },
-  low: {
-    key: 'low',
+  rendah: {
+    key: 'rendah',
     label: 'Rendah',
     range: '0–24,99',
     color: '#0d7a72',
@@ -37,17 +37,26 @@ export const RISK_LEVELS = {
   },
 };
 
-export const RISK_ORDER = ['critical', 'high', 'medium', 'low'];
+export const RISK_ORDER = ['kritis', 'tinggi', 'sedang', 'rendah'];
+
+export const CRITICALITY_LEVELS = {
+  sangat_tinggi: { key: 'sangat_tinggi', label: 'Sangat Tinggi', weight: 1.0 },
+  tinggi: { key: 'tinggi', label: 'Tinggi', weight: 0.75 },
+  sedang: { key: 'sedang', label: 'Sedang', weight: 0.5 },
+  rendah: { key: 'rendah', label: 'Rendah', weight: 0.25 },
+};
+
+export const CRITICALITY_ORDER = ['sangat_tinggi', 'tinggi', 'sedang', 'rendah'];
 
 export function getRiskLevel(score) {
   if (score === null || score === undefined || Number.isNaN(Number(score))) {
     return null;
   }
   const value = Number(score);
-  if (value >= 75) return RISK_LEVELS.critical;
-  if (value >= 50) return RISK_LEVELS.high;
-  if (value >= 25) return RISK_LEVELS.medium;
-  return RISK_LEVELS.low;
+  if (value >= 75) return RISK_LEVELS.kritis;
+  if (value >= 50) return RISK_LEVELS.tinggi;
+  if (value >= 25) return RISK_LEVELS.sedang;
+  return RISK_LEVELS.rendah;
 }
 
 /**

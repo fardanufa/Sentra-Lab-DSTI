@@ -61,7 +61,7 @@ export function ServiceStatusList({ items = [], origin, delayMs = 430 }) {
         </p>
       ) : (
         <div>
-          <div className="hidden items-center gap-4 border-b border-line-subtle bg-surface-elevated px-6 py-3 text-[12px] font-bold text-ink-secondary md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_88px_104px_80px_120px]">
+          <div className="hidden items-center gap-4 border-b border-line-subtle bg-surface-elevated px-6 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_88px_104px_80px_120px]">
             <span>Layanan</span>
             <span>Unit</span>
             <span>Node</span>

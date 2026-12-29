@@ -47,3 +47,20 @@ export async function loginRequest({ email, password }) {
     body: JSON.stringify({ email, password }),
   });
 }
+
+export async function getCurrentUserRequest() {
+  if (USE_MOCK) {
+    const stored = getStoredSession();
+    if (!stored?.user) {
+      throw new ApiError('Autentikasi diperlukan.', 401);
+    }
+    const matched = MOCK_USERS.find((item) => item.email === stored.user.email);
+    if (!matched) {
+      throw new ApiError('Akun tidak ditemukan atau tidak aktif.', 401);
+    }
+    return matched;
+  }
+
+  const payload = await apiRequest('/auth/me');
+  return payload.user;
+}

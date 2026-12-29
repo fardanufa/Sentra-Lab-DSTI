@@ -1,9 +1,9 @@
 import { useAuth } from '../../hooks/useAuth';
 import { useDashboard } from '../../hooks/useDashboard';
-import { DATA_ORIGINS } from '../../utils/constants';
+import { NAV_ITEMS } from '../../utils/constants';
 import { formatDateTime, formatNumber } from '../../utils/format';
-import { Badge, Button, DataOriginBadge, Icon, Spinner } from '../atoms';
-import { StatCard } from '../molecules';
+import { Badge, Button, Icon, Spinner } from '../atoms';
+import { ModuleShortcutCard, PageHeader, StatCard } from '../molecules';
 import {
   AvailabilityGauge,
   HeroBanner,
@@ -37,39 +37,40 @@ export function DashboardPage() {
       : null;
 
   const riskItems = data?.risk_distribution?.items ?? [];
-  const criticalCount = Number(riskItems.find((r) => r.level === 'critical')?.count ?? 0);
-  const highCount = Number(riskItems.find((r) => r.level === 'high')?.count ?? 0);
+  const criticalCount = Number(riskItems.find((r) => r.level === 'kritis')?.count ?? 0);
+  const highCount = Number(riskItems.find((r) => r.level === 'tinggi')?.count ?? 0);
   const riskDelta =
     criticalCount > 0 || highCount > 0
       ? `${formatNumber(criticalCount)} kritis · ${formatNumber(highCount)} tinggi`
       : undefined;
 
+  const moduleShortcuts = NAV_ITEMS.filter(
+    (item) => item.key !== 'dashboard' && (!user?.role || item.roles.includes(user.role))
+  ).slice(0, 6);
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h1 className="text-[24px] font-bold leading-tight tracking-[-0.025em] text-ink">
-            Ringkasan Pemantauan
-          </h1>
-          {data?.updated_at && (
-            <span className="text-[12.5px] font-medium text-ink-muted">
-              Diperbarui {formatDateTime(data.updated_at)}
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {data?.is_mock && (
-            <Badge tone="amber" showDot>
-              Data simulasi
-            </Badge>
-          )}
-          <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
-            <Icon name="RefreshCw" size={14} className={loading ? 'animate-spin' : ''} />
-            Muat ulang
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Ringkasan Pemantauan"
+        description={
+          data?.updated_at
+            ? `Ikhtisar aset digital, status layanan, dan risiko · Diperbarui ${formatDateTime(data.updated_at)}`
+            : 'Ikhtisar aset digital, status layanan, dan distribusi risiko laboratorium.'
+        }
+        actions={
+          <>
+            {data?.is_mock && (
+              <Badge tone="amber" showDot>
+                Data simulasi
+              </Badge>
+            )}
+            <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
+              <Icon name="RefreshCw" size={14} className={loading ? 'animate-spin' : ''} />
+              Muat ulang
+            </Button>
+          </>
+        }
+      />
 
       {loading && !data && (
         <div className="surface-card flex items-center justify-center gap-3 py-24 text-sm font-medium text-ink-secondary">
@@ -151,16 +152,42 @@ export function DashboardPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-12">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {moduleShortcuts.map((item) => (
+              <ModuleShortcutCard
+                key={item.key}
+                to={item.path}
+                icon={item.icon}
+                title={item.label}
+                description={item.description}
+              />
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-7">
+            <div className="lg:col-span-4">
+              <TrafficChart
+                series={trafficSeries}
+                origin={data.hourly_traffic?.data_origin}
+                delayMs={240}
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <TrafficBarPanel series={trafficSeries} delayMs={290} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
             <div className="md:col-span-2 xl:col-span-5">
-              <HeroBanner userName={user?.name} data={data} delayMs={200} />
+              <HeroBanner userName={user?.name} data={data} delayMs={320} />
             </div>
 
             <div className="xl:col-span-3">
               <AvailabilityGauge
                 services={data.services?.items}
                 origin={data.services?.data_origin}
-                delayMs={250}
+                delayMs={360}
               />
             </div>
 
@@ -168,42 +195,16 @@ export function DashboardPage() {
               <RiskDistribution
                 items={data.risk_distribution?.items}
                 origin={data.risk_distribution?.data_origin}
-                delayMs={300}
+                delayMs={400}
               />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-            <div className="xl:col-span-7">
-              <TrafficChart
-                series={trafficSeries}
-                origin={data.hourly_traffic?.data_origin}
-                delayMs={340}
-              />
-            </div>
-
-            <div className="xl:col-span-5">
-              <TrafficBarPanel series={trafficSeries} delayMs={390} />
             </div>
           </div>
 
           <ServiceStatusList
             items={data.services?.items}
             origin={data.services?.data_origin}
-            delayMs={430}
+            delayMs={440}
           />
-
-          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle pt-5 text-xs text-ink-muted">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="mr-1 font-semibold text-ink-secondary">Klasifikasi sumber data</span>
-              <DataOriginBadge origin={DATA_ORIGINS.OBSERVED_LAB} showCode />
-              <DataOriginBadge origin={DATA_ORIGINS.SYNTHETIC} showCode />
-              <DataOriginBadge origin={DATA_ORIGINS.DERIVED_LAB} showCode />
-            </div>
-            <span className="rounded-[6px] border border-line bg-surface-card px-3 py-1.5 font-mono text-[11px] font-semibold text-ink-secondary">
-              R = 100 × (0,50V + 0,30K + 0,20U)
-            </span>
-          </footer>
         </>
       )}
     </div>

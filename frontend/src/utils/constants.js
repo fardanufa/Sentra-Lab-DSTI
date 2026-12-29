@@ -49,6 +49,8 @@ export const NAV_ITEMS = [
     label: 'Dashboard',
     path: '/',
     icon: 'LayoutDashboard',
+    group: 'Pemantauan',
+    description: 'Ringkasan aset & layanan',
     roles: [ROLES.ADMIN, ROLES.PIC, ROLES.VIEWER],
   },
   {
@@ -56,6 +58,8 @@ export const NAV_ITEMS = [
     label: 'Aset Digital',
     path: '/assets',
     icon: 'Globe',
+    group: 'Pemantauan',
+    description: 'Registri & kepemilikan',
     roles: [ROLES.ADMIN, ROLES.PIC, ROLES.VIEWER],
   },
   {
@@ -63,6 +67,8 @@ export const NAV_ITEMS = [
     label: 'Log & Uptime',
     path: '/logs',
     icon: 'Activity',
+    group: 'Pemantauan',
+    description: 'Event & health check',
     roles: [ROLES.ADMIN, ROLES.PIC, ROLES.VIEWER],
   },
   {
@@ -70,6 +76,8 @@ export const NAV_ITEMS = [
     label: 'Kerentanan',
     path: '/vulnerabilities',
     icon: 'ShieldAlert',
+    group: 'Risiko & Tata Kelola',
+    description: 'Temuan & remediasi',
     roles: [ROLES.ADMIN, ROLES.PIC, ROLES.VIEWER],
   },
   {
@@ -77,6 +85,8 @@ export const NAV_ITEMS = [
     label: 'Risiko',
     path: '/risks',
     icon: 'BarChart3',
+    group: 'Risiko & Tata Kelola',
+    description: 'Skor & prioritas',
     roles: [ROLES.ADMIN, ROLES.PIC, ROLES.VIEWER],
   },
   {
@@ -84,6 +94,8 @@ export const NAV_ITEMS = [
     label: 'Tata Kelola',
     path: '/governance',
     icon: 'FileCheck2',
+    group: 'Risiko & Tata Kelola',
+    description: 'Klaim & pelepasan aset',
     roles: [ROLES.ADMIN, ROLES.PIC, ROLES.VIEWER],
   },
   {
@@ -91,6 +103,8 @@ export const NAV_ITEMS = [
     label: 'Pengguna',
     path: '/users',
     icon: 'Users',
+    group: 'Administrasi',
+    description: 'Akun & peran RBAC',
     roles: [ROLES.ADMIN],
   },
   {
@@ -98,6 +112,8 @@ export const NAV_ITEMS = [
     label: 'Audit Log',
     path: '/audit-logs',
     icon: 'History',
+    group: 'Administrasi',
+    description: 'Histori aktivitas',
     roles: [ROLES.ADMIN],
   },
 ];

@@ -137,10 +137,13 @@ Endpoint sesuai dokumen:
 | Metode / Endpoint | Fungsi | Akses |
 |---|---|---|
 | `POST /api/auth/login` | Autentikasi pengguna | Publik terbatas |
+| `GET /api/auth/me` | Profil pengguna sesi aktif (`{ user }`) | Pengguna |
 | `GET /api/dashboard` | Ringkasan aset dan risiko | Pengguna |
 | `GET /api/assets` | Daftar aset sesuai unit/peran | Pengguna |
+| `GET /api/assets/:id` | Detail aset dan histori audit (`{ data, history }`) | Pengguna |
 | `POST /api/assets` | Tambah aset | Admin |
 | `PATCH /api/assets/:id` | Perbarui aset sesuai izin | Admin / PIC |
+| `DELETE /api/assets/:id` | Hapus aset | Admin |
 | `POST /api/ingest/logs` | Terima event dari collector | Token agen |
 | `GET /api/logs` | Filter event per aset dan waktu | Pengguna |
 | `GET /api/uptime` | Status dan tren health check | Pengguna |
@@ -152,6 +155,12 @@ Endpoint sesuai dokumen:
 | `GET /api/audit-logs` | Riwayat aktivitas | Admin / CSIRT |
 
 Peran: `admin` (Admin/CSIRT), `pic` (PIC Unit), `viewer`. Filter akses diterapkan di backend berdasarkan `role` dan `unit_id`, bukan hanya menyembunyikan menu di frontend.
+
+Kontrak payload JSON API:
+
+- Format respons: `{ data }`, `{ data, history }` (`GET /api/assets/:id`), `{ data, pagination: { page, limit, total, total_pages } }` (list), dan `{ error }` saat gagal.
+- Penamaan field JSON memakai `snake_case`; nilai enum mengikuti schema database (`risk_level`: `rendah`/`sedang`/`tinggi`/`kritis`; `criticality`: `rendah`/`sedang`/`tinggi`/`sangat_tinggi`).
+- Endpoint manajemen pengguna (`/api/users` untuk menu `/users` di frontend) belum diimplementasikan di backend dan masih menunggu kesepakatan bersama tim.
 
 ## 8. Model Risiko
 

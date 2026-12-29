@@ -73,8 +73,8 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
         </div>
       </div>
 
-      <div className="min-h-[260px] flex-1">
-        <div className="h-[260px] w-full">
+      <div className="min-h-[272px] flex-1">
+        <div className="h-[272px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={series} margin={{ top: 10, right: 10, left: -12, bottom: 2 }}>
               <defs>

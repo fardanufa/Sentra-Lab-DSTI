@@ -2,10 +2,10 @@ import { RISK_LEVELS } from '../../utils/risk';
 import { Badge } from './Badge';
 
 const RISK_TONE_MAP = {
-  critical: 'red',
-  high: 'amber',
-  medium: 'blue',
-  low: 'teal',
+  kritis: 'red',
+  tinggi: 'amber',
+  sedang: 'blue',
+  rendah: 'teal',
 };
 
 export function RiskBadge({ level, className = '' }) {

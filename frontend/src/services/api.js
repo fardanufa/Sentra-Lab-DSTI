@@ -19,6 +19,15 @@ export class ApiError extends Error {
   }
 }
 
+export function normalizePagination(pagination = {}) {
+  const page = Number(pagination.page) || 1;
+  const limit = Number(pagination.limit) || 20;
+  const total = Number(pagination.total) || 0;
+  const rawTotalPages = pagination.total_pages ?? pagination.totalPages;
+  const totalPages = Number(rawTotalPages) || Math.max(1, Math.ceil(total / limit));
+  return { page, limit, total, totalPages };
+}
+
 export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem(TOKEN_STORAGE_KEY);
   const headers = {
@@ -37,7 +46,7 @@ export async function apiRequest(endpoint, options = {}) {
 
   if (!response.ok) {
     const message = payload?.error || `Permintaan gagal (HTTP ${response.status})`;
-    if (response.status === 401 && unauthorizedHandler) {
+    if (response.status === 401 && unauthorizedHandler && !endpoint.startsWith('/auth/login')) {
       unauthorizedHandler();
     }
     throw new ApiError(message, response.status, payload);
