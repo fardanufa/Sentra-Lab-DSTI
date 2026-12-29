@@ -7,7 +7,7 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 | Milestone | Fokus | Status |
 |---|---|---|
 | Tahap 1 — Persiapan Lab | 3 VM, host-only network, domain `.test`, Nginx, website dummy, `/health`, TLS + CA lokal, snapshot baseline | ✅ Selesai (snapshot `baseline-20261228` dibuat 28 Des 2026) |
-| Tahap 2 — Backend & DB | Schema, seed, auth, RBAC, API CRUD, audit log, scheduler | ⬜ Belum mulai |
+| Tahap 2 — Backend & DB | Schema, seed, auth, RBAC, API CRUD, audit log, scheduler | Sedang berjalan (T2-01–T2-03 selesai) |
 | Tahap 3 — Integrasi Data | Collector Python di T01/T02, generate request lokal, verifikasi parsing/retry/ingestion | ⬜ Belum mulai |
 | Tahap 4 — Frontend | Integrasi API, dashboard, log monitoring, aset, temuan, tata kelola, risiko | ⬜ Belum mulai |
 | Tahap 5 — Validasi | Uji fungsi, data, keamanan akses, integrasi antarmesin, kinerja, dokumentasi hasil | ⬜ Belum mulai |
@@ -59,9 +59,9 @@ Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per fi
 
 ### Daftar Issue Awal
 
-- [ ] **T2-01** Siapkan `docker-compose.yml`, `.env.example`, Dockerfile backend, dan konfigurasi jaringan internal.
-- [ ] **T2-02** Buat schema PostgreSQL (10+ tabel), foreign key, unique constraint `event_id`, index `asset_id`/`event_at`, timestamp UTC.
-- [ ] **T2-03** Buat seed: 5 unit, 10 user, 30 aset, 2 agen, 8 temuan sintetis, mapping `asset_agents`.
+- [x] **T2-01** Siapkan `docker-compose.yml` (`db` + `api`, jaringan internal `172.28.0.0/24`), `.env.example`, Dockerfile backend. Layanan `scheduler` dan `web` menyusul di `T2-10`/`T2-11`.
+- [x] **T2-02** Buat schema PostgreSQL (`db/schema.sql`, 11 tabel), foreign key, unique constraint `event_id`, index `asset_id`/`event_at`, timestamp UTC.
+- [x] **T2-03** Buat seed (`db/seed.sql`): 5 unit, 10 user, 30 aset, 2 agen, 8 temuan sintetis, mapping `asset_agents`.
 - [ ] **T2-04** Implementasi login (JWT) + hash password + middleware RBAC (`admin`, `pic`, `viewer`).
 - [ ] **T2-05** Implementasi audit log + helper pencatatan aktivitas.
 - [ ] **T2-06** Implementasi API aset (GET/POST/PATCH) dengan otorisasi unit dan histori.
