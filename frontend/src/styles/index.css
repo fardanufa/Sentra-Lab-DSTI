@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0c1a24;
+  --color-navy-900: #112432;
+  --color-navy-800: #193244;
+  --color-navy-700: #23435a;
+
+  --color-teal-700: #0a5f59;
+  --color-teal-600: #0d7a72;
+  --color-teal-500: #14938a;
+  --color-teal-100: #d9eeec;
+  --color-teal-50: #edf6f5;
+
+  --color-surface-app: #f3f6f7;
+  --color-surface-card: #ffffff;
+  --color-surface-muted: #f7f9fa;
+
+  --color-line: #dce3e7;
+  --color-line-strong: #c4cfd5;
+
+  --color-ink: #172733;
+  --color-ink-secondary: #4a5d6a;
+  --color-ink-muted: #6c7f8c;
+
+  --color-risk-critical: #a33232;
+  --color-risk-critical-bg: #f9ecec;
+  --color-risk-high: #a45f12;
+  --color-risk-high-bg: #fbf2e6;
+  --color-risk-medium: #2c6291;
+  --color-risk-medium-bg: #ebf2f8;
+  --color-risk-low: #0d7a72;
+  --color-risk-low-bg: #e7f4f3;
+
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    font-family: var(--font-sans);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
