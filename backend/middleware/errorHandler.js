@@ -11,10 +11,17 @@ const STATUS_MESSAGES = {
 exports.notFound = (req, res) => res.status(404).json({ error: STATUS_MESSAGES[404] });
 
 exports.errorHandler = (err, req, res, next) => {
-  const status = err.status || 500;
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const status = err.status || err.statusCode || 500;
 
   if (status >= 500) {
-    console.error(`[ERROR] ${err.message}`);
+    const detail = process.env.NODE_ENV === 'production'
+      ? err.message
+      : err.stack || err.message;
+    console.error(`[ERROR] ${detail}`);
     return res.status(500).json({ error: 'Kesalahan server' });
   }
 
