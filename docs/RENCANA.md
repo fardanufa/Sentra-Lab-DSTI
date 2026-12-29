@@ -63,8 +63,8 @@ Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per fi
 - [x] **T2-02** Buat schema PostgreSQL (`db/schema.sql`, 11 tabel), foreign key, unique constraint `event_id`, index `asset_id`/`event_at`, timestamp UTC.
 - [x] **T2-03** Buat seed (`db/seed.sql`): 5 unit, 10 user, 30 aset, 2 agen, 8 temuan sintetis, mapping `asset_agents`.
 - [x] **T2-04** Implementasi login (JWT) + hash password + middleware RBAC (`admin`, `pic`, `viewer`).
-- [ ] **T2-05** Implementasi audit log + helper pencatatan aktivitas.
-- [ ] **T2-06** Implementasi API aset (GET/POST/PATCH) dengan otorisasi unit dan histori.
+- [x] **T2-05** Implementasi audit log + helper pencatatan aktivitas.
+- [x] **T2-06** Implementasi API aset (GET/POST/PATCH/DELETE) dengan otorisasi unit dan histori.
 - [ ] **T2-07** Implementasi `POST /api/ingest/logs`: validasi token agen, schema, ukuran batch, dedupe `event_id`, label `data_origin`.
 - [ ] **T2-08** Implementasi API logs, uptime, vulnerabilities, risks (termasuk formula risiko dan level).
 - [ ] **T2-09** Implementasi ownership requests (ajukan, setujui/tolak, histori).

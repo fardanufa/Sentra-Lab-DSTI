@@ -1,4 +1,5 @@
 const authService = require('../services/authService');
+const auditService = require('../services/auditService');
 const HttpError = require('../utils/httpError');
 
 function extractBearerToken(req) {
@@ -24,11 +25,17 @@ function requireAuth(req, res, next) {
 }
 
 function requireRole(...allowedRoles) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     if (!req.user) {
       return next(new HttpError(401, 'Autentikasi diperlukan', 'AUTH_REQUIRED'));
     }
     if (!allowedRoles.includes(req.user.role)) {
+      await auditService.recordAccessDenied({
+        req,
+        entity: 'endpoint',
+        entityId: req.originalUrl,
+        reason: `role_not_allowed:${req.user.role}`,
+      });
       return next(new HttpError(403, 'Akses ditolak', 'FORBIDDEN_ROLE'));
     }
     return next();
@@ -41,7 +48,7 @@ function canAccessUnit(user, targetUnitId) {
   return Number(targetUnitId) === Number(user.unit_id);
 }
 
-function requireUnitAccess(getUnitId) {
+function requireUnitAccess(getUnitId, entity = 'resource') {
   return async (req, res, next) => {
     try {
       if (!req.user) {
@@ -55,6 +62,12 @@ function requireUnitAccess(getUnitId) {
         throw new HttpError(404, 'Tidak ditemukan', 'NOT_FOUND');
       }
       if (!canAccessUnit(req.user, targetUnitId)) {
+        await auditService.recordAccessDenied({
+          req,
+          entity,
+          entityId: req.params ? req.params.id || null : null,
+          reason: `cross_unit_access:${targetUnitId}`,
+        });
         throw new HttpError(403, 'Akses ditolak untuk unit lain', 'FORBIDDEN_UNIT');
       }
       return next();
