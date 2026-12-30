@@ -119,7 +119,8 @@ async function updateAsset({ user, id, updates, req }) {
   }
 
   const touchesGovernance = Object.prototype.hasOwnProperty.call(updates, 'unit_id')
-    || Object.prototype.hasOwnProperty.call(updates, 'pic_user_id');
+    || Object.prototype.hasOwnProperty.call(updates, 'pic_user_id')
+    || Object.prototype.hasOwnProperty.call(updates, 'data_origin');
 
   if (user.role !== 'admin' && touchesGovernance) {
     await auditService.recordAccessDenied({
@@ -128,7 +129,7 @@ async function updateAsset({ user, id, updates, req }) {
       entityId: existing.id,
       reason: 'pic_governance_field_denied',
     });
-    throw new HttpError(403, 'PIC tidak diizinkan mengubah unit atau pemilik aset', 'FORBIDDEN_FIELD');
+    throw new HttpError(403, 'PIC tidak diizinkan mengubah unit, pemilik, atau asal data aset', 'FORBIDDEN_FIELD');
   }
 
   try {

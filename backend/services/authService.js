@@ -8,8 +8,8 @@ let dummyHash = null;
 
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < 8) {
-    throw new HttpError(500, 'JWT_SECRET belum dikonfigurasi dengan benar');
+  if (!secret || secret.length < 32) {
+    throw new HttpError(500, 'JWT_SECRET belum dikonfigurasi (minimal 32 karakter)');
   }
   return secret;
 }
