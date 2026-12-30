@@ -46,11 +46,11 @@ export const MOCK_DASHBOARD_SUMMARY = {
   source_label: 'laboratorium',
   kpis: {
     total_assets: { value: 30, data_origin: DATA_ORIGINS.SYNTHETIC },
-    online_services: { value: 4, total: 5, data_origin: DATA_ORIGINS.OBSERVED_LAB },
+    online_services: { value: 4, total: 5, data_origin: DATA_ORIGINS.SYNTHETIC },
     high_or_critical_risk: { value: 2, data_origin: DATA_ORIGINS.DERIVED_LAB },
   },
   hourly_traffic: {
-    data_origin: DATA_ORIGINS.OBSERVED_LAB,
+    data_origin: DATA_ORIGINS.SYNTHETIC,
     series: [
       { hour: '00:00', requests: 24 },
       { hour: '02:00', requests: 42 },
@@ -76,7 +76,7 @@ export const MOCK_DASHBOARD_SUMMARY = {
     ],
   },
   services: {
-    data_origin: DATA_ORIGINS.OBSERVED_LAB,
+    data_origin: DATA_ORIGINS.SYNTHETIC,
     items: [
       {
         id: 'AST-001',

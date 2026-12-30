@@ -7,7 +7,7 @@ export function Input({
 }) {
   const borderClass = hasError
     ? 'border-risk-critical focus:border-risk-critical focus:ring-risk-critical/20'
-    : 'border-line-strong focus:border-teal-600 focus:ring-teal-500/20';
+    : 'border-line-strong focus:border-brand-600 focus:ring-brand-500/20';
 
   return (
     <input

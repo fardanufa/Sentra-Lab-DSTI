@@ -3,9 +3,9 @@ import { Badge } from './Badge';
 
 const RISK_TONE_MAP = {
   kritis: 'red',
-  tinggi: 'amber',
-  sedang: 'blue',
-  rendah: 'teal',
+  tinggi: 'orange',
+  sedang: 'yellow',
+  rendah: 'green',
 };
 
 export function RiskBadge({ level, className = '' }) {
@@ -20,8 +20,7 @@ export function RiskBadge({ level, className = '' }) {
   return (
     <Badge
       tone={RISK_TONE_MAP[level]}
-      variant="plain"
-      showDot
+      variant="solid"
       title={`Rentang skor: ${meta.range}`}
       className={className}
     >

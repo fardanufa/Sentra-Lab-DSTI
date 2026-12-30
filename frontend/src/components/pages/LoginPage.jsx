@@ -30,15 +30,6 @@ export function LoginPage() {
 
   return (
     <AuthLayout>
-      <div className="mb-7">
-        <h1 className="font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-[34px]">
-          MASUK
-        </h1>
-        <p className="mt-1.5 text-sm text-slate-300/85">
-          Masuk dengan akun laboratorium Anda
-        </p>
-      </div>
-
       <LoginForm
         onSubmit={handleLogin}
         loading={authLoading}

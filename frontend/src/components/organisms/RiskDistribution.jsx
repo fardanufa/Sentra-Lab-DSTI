@@ -1,10 +1,9 @@
 import { RISK_LEVELS, RISK_ORDER } from '../../utils/risk';
-import { DataOriginBadge } from '../atoms';
 
 const RING_RADIUS = 46;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
+export function RiskDistribution({ items = [], delayMs = 300 }) {
   const countByLevel = items.reduce((acc, item) => {
     acc[item.level] = Number(item.count) || 0;
     return acc;
@@ -30,7 +29,6 @@ export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
             R = 100 × (0,50V + 0,30K + 0,20U)
           </p>
         </div>
-        {origin && <DataOriginBadge origin={origin} />}
       </div>
 
       <div className="mt-5 grid grid-cols-1 items-center gap-5 sm:grid-cols-[minmax(0,1fr)_124px]">
@@ -38,7 +36,7 @@ export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
           {RISK_ORDER.map((level, idx) => {
             const meta = RISK_LEVELS[level];
             const count = countByLevel[level] || 0;
-            const widthPct = count > 0 ? Math.max(16, Math.round((count / maxCount) * 100)) : 0;
+            const widthPct = count > 0 ? Math.round((count / maxCount) * 100) : 0;
 
             return (
               <div key={level} className="space-y-1.5">
@@ -55,7 +53,7 @@ export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
                 <div className="h-2 overflow-hidden rounded-[4px] bg-surface-muted">
                   {widthPct > 0 && (
                     <div
-                      className="animate-bar-x h-full rounded-[4px]"
+                      className="animate-bar-x h-full min-w-[4px] rounded-[4px]"
                       style={{
                         width: `${widthPct}%`,
                         backgroundColor: meta.color,
@@ -89,7 +87,7 @@ export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
               cy="56"
               r={RING_RADIUS}
               fill="none"
-              stroke="#6b5ce7"
+              stroke="var(--chart-stroke)"
               strokeWidth="10"
               strokeLinecap="round"
               strokeDasharray={RING_CIRCUMFERENCE}
@@ -110,7 +108,7 @@ export function RiskDistribution({ items = [], origin, delayMs = 300 }) {
       </div>
 
       <p className="mt-5 border-t border-line-subtle pt-3 text-[12px] font-semibold text-ink-secondary">
-        <span className="text-teal-600 dark:text-[#a78bfa]">{Math.round(safeRatio * 100)}%</span> layanan berada pada level rendah atau sedang.
+        <span className="text-brand-600 dark:text-brand-400">{Math.round(safeRatio * 100)}%</span> layanan berada pada level rendah atau sedang.
       </p>
     </section>
   );

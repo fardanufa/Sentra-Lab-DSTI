@@ -2,7 +2,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDashboard } from '../../hooks/useDashboard';
 import { NAV_ITEMS } from '../../utils/constants';
 import { formatDateTime, formatNumber } from '../../utils/format';
-import { Badge, Button, Icon, Spinner } from '../atoms';
+import { Button, Icon, Spinner } from '../atoms';
 import { ModuleShortcutCard, PageHeader, StatCard } from '../molecules';
 import {
   AvailabilityGauge,
@@ -58,17 +58,10 @@ export function DashboardPage() {
             : 'Ikhtisar aset digital, status layanan, dan distribusi risiko laboratorium.'
         }
         actions={
-          <>
-            {data?.is_mock && (
-              <Badge tone="amber" showDot>
-                Data simulasi
-              </Badge>
-            )}
-            <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
-              <Icon name="RefreshCw" size={14} className={loading ? 'animate-spin' : ''} />
-              Muat ulang
-            </Button>
-          </>
+          <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
+            <Icon name="RefreshCw" size={14} className={loading ? 'animate-spin' : ''} />
+            Muat ulang
+          </Button>
         }
       />
 
@@ -131,7 +124,7 @@ export function DashboardPage() {
               unit="req"
               delta={peakRequests > 0 ? `puncak ${formatNumber(peakRequests)}` : undefined}
               icon="Activity"
-              tone="amber"
+              tone="slate"
               chartType="area"
               series={trafficValues}
               delayMs={140}
@@ -142,7 +135,7 @@ export function DashboardPage() {
               unit="aset"
               delta={riskDelta}
               icon="ShieldAlert"
-              tone="coral"
+              tone="navy"
               chartType="bars"
               delayMs={190}
             />

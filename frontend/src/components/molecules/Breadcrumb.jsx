@@ -12,7 +12,7 @@ export function Breadcrumb() {
       <Link
         to="/"
         aria-label="Beranda Dashboard"
-        className="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
+        className="inline-flex min-h-[24px] items-center gap-1.5 py-0.5 transition-colors hover:text-ink"
       >
         <Icon name="Home" size={13.5} strokeWidth={1.85} />
         <span>{APP_NAME}</span>

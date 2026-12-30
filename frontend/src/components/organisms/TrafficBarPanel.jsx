@@ -12,9 +12,9 @@ import { formatNumber } from '../../utils/format';
 function BarTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-line bg-surface-card px-3 py-2 text-xs text-ink shadow-lg dark:border-white/15 dark:bg-[#0b1120] dark:text-white">
+    <div className="rounded-lg border border-line bg-surface-card px-3 py-2 text-xs text-ink shadow-lg dark:border-line-tooltip-dark dark:bg-surface-well dark:text-white">
       <p className="text-[11px] font-medium text-ink-muted dark:text-slate-400">Pukul {label}</p>
-      <p className="tabular-nums mt-0.5 font-bold text-teal-600 dark:text-[#c4b5fd]">
+      <p className="tabular-nums mt-0.5 font-bold text-brand-600 dark:text-brand-300">
         {formatNumber(payload[0]?.value ?? 0)} req
       </p>
     </div>
@@ -36,7 +36,7 @@ export function TrafficBarPanel({ series = [], delayMs = 390 }) {
 
   return (
     <section
-      className="animate-enter relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface-card p-6 text-ink shadow-[var(--shadow-card)] dark:border-navy-800 dark:bg-[#0f172a] dark:text-white dark:shadow-[0_1px_2px_rgba(15,23,42,0.08),0_16px_36px_-16px_rgba(2,6,23,0.5)]"
+      className="animate-enter relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface-card p-6 text-ink shadow-[var(--shadow-card)] dark:text-white dark:shadow-[0_2px_6px_rgba(0,0,0,0.45),0_16px_36px_-16px_rgba(0,0,0,0.75)]"
       style={{ '--enter-delay': `${delayMs}ms` }}
     >
       <div
@@ -58,7 +58,7 @@ export function TrafficBarPanel({ series = [], delayMs = 390 }) {
         </p>
       </div>
 
-      <div className="relative z-10 h-[180px] w-full rounded-xl border border-line-subtle bg-surface-elevated px-3 pt-4 pb-2 dark:border-white/10 dark:bg-[#0b1120]/85">
+      <div className="relative z-10 h-[180px] w-full rounded-xl border border-line-subtle bg-surface-elevated px-3 pt-4 pb-2 dark:border-white/10 dark:bg-surface-well/90">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={series} margin={{ top: 4, right: 2, left: 2, bottom: 0 }}>
             <XAxis
@@ -67,8 +67,8 @@ export function TrafficBarPanel({ series = [], delayMs = 390 }) {
               axisLine={false}
               interval={2}
               tick={{
-                fill: isDark ? '#94a3b8' : '#64748b',
-                fontSize: 10.5,
+                fill: 'var(--ink-muted)',
+                fontSize: 11,
                 fontWeight: 600,
               }}
             />
@@ -91,15 +91,7 @@ export function TrafficBarPanel({ series = [], delayMs = 390 }) {
                 return (
                   <Cell
                     key={entry.hour}
-                    fill={
-                      isPeak
-                        ? isDark
-                          ? '#8b7cf6'
-                          : '#6b5ce7'
-                        : isDark
-                          ? 'rgba(196,181,253,0.72)'
-                          : '#c7c1f9'
-                    }
+                    fill={isPeak ? 'var(--chart-bar-peak)' : 'var(--chart-bar-muted)'}
                   />
                 );
               })}
@@ -119,7 +111,7 @@ export function TrafficBarPanel({ series = [], delayMs = 390 }) {
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-[3px] bg-surface-muted dark:bg-white/14">
               <div
-                className="animate-bar-x h-full rounded-[3px] bg-teal-600 dark:bg-[#8b7cf6]"
+                className="animate-bar-x h-full rounded-[3px] bg-brand-600 dark:bg-[var(--chart-bar-peak)]"
                 style={{
                   width: `${item.ratio}%`,
                   '--enter-delay': `${240 + idx * 65}ms`,

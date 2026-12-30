@@ -1,19 +1,89 @@
 import { useMemo, useState } from 'react';
 import { getMockRisks } from '../../services/moduleServices';
-import { DATA_ORIGINS } from '../../utils/constants';
-import { Card, CardContent, DataOriginBadge, RiskBadge } from '../atoms';
+import { Badge, Card, Icon } from '../atoms';
 import { PageHeader } from '../molecules';
 
-const BAR_COLORS = {
-  kritis: 'bg-risk-critical',
-  tinggi: 'bg-risk-high',
-  sedang: 'bg-risk-medium',
-  rendah: 'bg-risk-low',
+const RISK_HIGHLIGHT = {
+  kritis: {
+    label: 'Kritis',
+    rowClass:
+      'border-[var(--row-critical-ring)] bg-[var(--row-critical-bg)] hover:bg-[var(--row-critical-hover)]',
+    ink: 'text-[var(--row-critical-ink)]',
+    muted: 'text-[var(--row-critical-muted)]',
+    iconClass:
+      'border-[var(--row-critical-icon-border)] bg-[var(--row-critical-icon-bg)] text-[var(--row-critical-icon-ink)]',
+    pillClass: 'bg-[var(--row-critical-pill-bg)] text-[var(--row-critical-pill-ink)]',
+    trackClass: 'bg-[var(--row-critical-track)]',
+    barClass: 'bg-[var(--row-critical-bar)]',
+    rankPill:
+      'border border-[var(--row-critical-icon-border)] bg-[var(--rank-critical-bg)] text-[var(--rank-critical-ink)]',
+  },
+  tinggi: {
+    label: 'Tinggi',
+    rowClass:
+      'border-[var(--row-high-ring)] bg-[var(--row-high-bg)] hover:bg-[var(--row-high-hover)]',
+    ink: 'text-[var(--row-high-ink)]',
+    muted: 'text-[var(--row-high-muted)]',
+    iconClass:
+      'border-[var(--row-high-icon-border)] bg-[var(--row-high-icon-bg)] text-[var(--row-high-icon-ink)]',
+    pillClass: 'bg-[var(--row-high-pill-bg)] text-[var(--row-high-pill-ink)]',
+    trackClass: 'bg-[var(--row-high-track)]',
+    barClass: 'bg-[var(--row-high-bar)]',
+    rankPill:
+      'border border-[var(--row-high-icon-border)] bg-[var(--rank-high-bg)] text-[var(--rank-high-ink)]',
+  },
+  sedang: {
+    label: 'Sedang',
+    rowClass:
+      'border-[var(--row-medium-ring)] bg-[var(--row-medium-bg)] hover:bg-[var(--row-medium-hover)]',
+    ink: 'text-[var(--row-medium-ink)]',
+    muted: 'text-[var(--row-medium-muted)]',
+    iconClass:
+      'border-[var(--row-medium-icon-border)] bg-[var(--row-medium-icon-bg)] text-[var(--row-medium-icon-ink)]',
+    pillClass: 'bg-[var(--row-medium-pill-bg)] text-[var(--row-medium-pill-ink)]',
+    trackClass: 'bg-[var(--row-medium-track)]',
+    barClass: 'bg-[var(--row-medium-bar)]',
+    rankPill:
+      'border border-[var(--row-medium-icon-border)] bg-[var(--rank-medium-bg)] text-[var(--rank-medium-ink)]',
+  },
+  rendah: {
+    label: 'Rendah',
+    rowClass:
+      'border-[var(--row-low-ring)] bg-[var(--row-low-bg)] hover:bg-[var(--row-low-hover)]',
+    ink: 'text-[var(--row-low-ink)]',
+    muted: 'text-[var(--row-low-muted)]',
+    iconClass:
+      'border-[var(--row-low-icon-border)] bg-[var(--row-low-icon-bg)] text-[var(--row-low-icon-ink)]',
+    pillClass: 'bg-[var(--row-low-pill-bg)] text-[var(--row-low-pill-ink)]',
+    trackClass: 'bg-[var(--row-low-track)]',
+    barClass: 'bg-[var(--row-low-bar)]',
+    rankPill:
+      'border border-[var(--row-low-icon-border)] bg-[var(--rank-low-bg)] text-[var(--rank-low-ink)]',
+  },
 };
+
+const LEVEL_TABS = [
+  { key: '', label: 'Semua' },
+  { key: 'kritis', label: 'Kritis' },
+  { key: 'tinggi', label: 'Tinggi' },
+  { key: 'sedang', label: 'Sedang' },
+  { key: 'rendah', label: 'Rendah' },
+];
 
 export function RisksPage() {
   const risks = useMemo(() => getMockRisks(), []);
   const [levelFilter, setLevelFilter] = useState('');
+
+  const counts = useMemo(
+    () => ({
+      '': risks.length,
+      kritis: risks.filter((r) => r.risk_level === 'kritis').length,
+      tinggi: risks.filter((r) => r.risk_level === 'tinggi').length,
+      sedang: risks.filter((r) => r.risk_level === 'sedang').length,
+      rendah: risks.filter((r) => r.risk_level === 'rendah').length,
+    }),
+    [risks]
+  );
 
   const filtered = useMemo(() => {
     const sorted = [...risks].sort((a, b) => b.risk_score - a.risk_score);
@@ -26,117 +96,227 @@ export function RisksPage() {
     return Math.round((risks.reduce((s, r) => s + r.risk_score, 0) / risks.length) * 10) / 10;
   }, [risks]);
 
-  const highCount = risks.filter((r) => r.risk_level === 'kritis' || r.risk_level === 'tinggi').length;
+  const highCount = counts.kritis + counts.tinggi;
+  const maxScore = useMemo(
+    () => (risks.length ? Math.max(...risks.map((r) => r.risk_score)) : 0),
+    [risks]
+  );
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Risiko"
         description="Pemeringkatan skor risiko aset berdasarkan komponen kerentanan (V), kritikalitas (K), dan downtime (U)."
-        actions={<DataOriginBadge origin={DATA_ORIGINS.DERIVED_LAB} />}
       />
 
+      {/* Solid full-color summary cards (purple family, no gradient/top-bar) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-[12px] font-medium text-ink-muted">Rata-rata skor risiko</p>
-            <p className="tabular-nums mt-1.5 text-[28px] font-bold leading-none text-ink">
-              {avgScore}
-              <span className="ml-1 text-[13px] font-medium text-ink-muted">/ 100</span>
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-[12px] font-medium text-ink-muted">Aset prioritas (Tinggi / Kritis)</p>
-            <p className="tabular-nums mt-1.5 text-[28px] font-bold leading-none text-ink">
-              {highCount}
-              <span className="ml-1 text-[13px] font-medium text-ink-muted">dari {risks.length} aset</span>
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-[12px] font-medium text-ink-muted">Formula laboratorium</p>
-            <p className="tabular-nums mt-2 text-[14px] font-semibold text-teal-600 dark:text-[#a78bfa]">
-              Skor = (0,50 × V + 0,30 × K + 0,20 × U) × 100
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-2xl border border-[var(--stat-indigo-border)] bg-[var(--stat-indigo-bg)] p-5 text-white shadow-[var(--shadow-card)]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[12.5px] font-semibold text-white/88">Rata-rata skor risiko</p>
+              <p className="tabular-nums mt-2 text-[30px] font-bold leading-none tracking-[-0.03em]">
+                {avgScore.toFixed(1)}
+                <span className="ml-1.5 text-[13px] font-semibold tracking-normal text-white/80">/ 100</span>
+              </p>
+              <p className="mt-2 text-[11.5px] font-medium text-white/80">
+                Skor tertinggi:{' '}
+                <span className="tabular-nums font-bold text-white">{maxScore.toFixed(1)}</span>
+              </p>
+            </div>
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/16 text-white">
+              <Icon name="BarChart3" size={18} strokeWidth={1.9} />
+            </span>
+          </div>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/20">
+            <div
+              className="animate-bar-x h-full rounded-full bg-white"
+              style={{ width: `${Math.min(100, avgScore)}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[var(--stat-navy-border)] bg-[var(--stat-navy-bg)] p-5 text-white shadow-[var(--shadow-card)]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[12.5px] font-semibold text-white/88">
+                Aset prioritas (Tinggi / Kritis)
+              </p>
+              <p className="tabular-nums mt-2 text-[30px] font-bold leading-none tracking-[-0.03em]">
+                {highCount}
+                <span className="ml-2 text-[13px] font-semibold tracking-normal text-white/75">
+                  dari {risks.length} aset
+                </span>
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <Badge tone="red">{counts.kritis} kritis</Badge>
+                <Badge tone="orange">{counts.tinggi} tinggi</Badge>
+              </div>
+            </div>
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/14 text-white">
+              <Icon name="ShieldAlert" size={18} strokeWidth={1.9} />
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[var(--stat-blue-border)] bg-[var(--stat-blue-bg)] p-5 text-white shadow-[var(--shadow-card)]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[12.5px] font-semibold text-white/88">Bobot formula risiko</p>
+              <p className="tabular-nums mt-2 text-[14px] font-bold text-white">
+                R = 100 × (0,50V + 0,30K + 0,20U)
+              </p>
+            </div>
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/16 text-white">
+              <Icon name="Activity" size={18} strokeWidth={1.9} />
+            </span>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/18">
+              <span className="h-full bg-white" style={{ width: '50%' }} title="Kerentanan 50%" />
+              <span className="h-full bg-brand-300" style={{ width: '30%' }} title="Kritikalitas 30%" />
+              <span className="h-full bg-[var(--chart-accent-light)]" style={{ width: '20%' }} title="Downtime 20%" />
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
+              <span>V 50%</span>
+              <span>K 30%</span>
+              <span>U 20%</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line bg-surface-elevated px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-[15.5px] font-bold text-ink">Peringkat risiko aset</h2>
             <p className="mt-0.5 text-[12.5px] text-ink-muted">
-              Urutan prioritas penanganan berdasarkan kalkulasi terbaru sistem
+              Urutan prioritas penanganan disorot sesuai tingkat risiko masing-masing aset
             </p>
           </div>
-          <select
-            value={levelFilter}
-            onChange={(e) => setLevelFilter(e.target.value)}
+
+          <div
+            className="flex w-full flex-wrap items-center gap-1 rounded-xl border border-line bg-surface-card p-1 lg:w-auto"
+            role="group"
             aria-label="Filter tingkat risiko"
-            className="h-10 rounded-lg border border-line bg-surface-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           >
-            <option value="">Semua tingkat</option>
-            <option value="kritis">Kritis</option>
-            <option value="tinggi">Tinggi</option>
-            <option value="sedang">Sedang</option>
-            <option value="rendah">Rendah</option>
-          </select>
+            {LEVEL_TABS.map((tab) => {
+              const active = levelFilter === tab.key;
+              return (
+                <button
+                  key={tab.label}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLevelFilter(tab.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
+                    active
+                      ? 'bg-[var(--badge-brand-bg)] text-[var(--badge-brand-ink)]'
+                      : 'text-ink-secondary hover:bg-surface-elevated hover:text-ink'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`tabular-nums rounded-full px-1.5 py-0.5 text-[11px] leading-none ${
+                      active ? 'bg-white/22 text-white' : 'bg-surface-muted text-ink-muted'
+                    }`}
+                  >
+                    {counts[tab.key]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] text-left">
-            <thead>
-              <tr className="border-b border-line-subtle bg-surface-elevated text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                <th className="px-5 py-3">Aset</th>
-                <th className="px-4 py-3 text-right">V (50%)</th>
-                <th className="px-4 py-3 text-right">K (30%)</th>
-                <th className="px-4 py-3 text-right">U (20%)</th>
-                <th className="px-4 py-3">Tingkat</th>
-                <th className="px-5 py-3">Skor akhir</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-subtle">
-              {filtered.map((item) => (
-                <tr key={item.asset_id} className="transition-colors hover:bg-surface-elevated">
-                  <td className="px-5 py-3.5">
-                    <p className="text-[13.5px] font-semibold text-ink">{item.name}</p>
-                    <p className="mt-0.5 text-[12px] text-ink-muted">
-                      {item.hostname} &middot; {item.unit_name}
-                    </p>
-                  </td>
-                  <td className="tabular-nums px-4 py-3.5 text-right text-[13px] font-medium text-ink-secondary">
-                    {item.v_value.toFixed(2)}
-                  </td>
-                  <td className="tabular-nums px-4 py-3.5 text-right text-[13px] font-medium text-ink-secondary">
-                    {item.k_value.toFixed(2)}
-                  </td>
-                  <td className="tabular-nums px-4 py-3.5 text-right text-[13px] font-medium text-ink-secondary">
-                    {item.u_value.toFixed(2)}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <RiskBadge level={item.risk_level} />
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <div className="flex items-center gap-3">
-                      <span className="tabular-nums w-11 text-[13.5px] font-bold text-ink">
-                        {item.risk_score.toFixed(1)}
-                      </span>
-                      <div className="h-2 w-28 overflow-hidden rounded-full bg-surface-muted">
-                        <div
-                          className={`h-full rounded-full ${BAR_COLORS[item.risk_level] || 'bg-teal-600'}`}
-                          style={{ width: `${Math.min(100, item.risk_score)}%` }}
-                        />
-                      </div>
+        <div className="overflow-x-auto p-4">
+          <div className="min-w-[760px] space-y-2.5">
+            {/* Symmetrical column header */}
+            <div className="grid grid-cols-[44px_minmax(220px,1fr)_76px_76px_76px_96px_192px] items-center gap-3 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              <span className="text-center">#</span>
+              <span>Aset</span>
+              <span className="text-center">V (50%)</span>
+              <span className="text-center">K (30%)</span>
+              <span className="text-center">U (20%)</span>
+              <span className="text-center">Tingkat</span>
+              <span className="text-left">Skor akhir</span>
+            </div>
+
+            {filtered.map((item, idx) => {
+              const highlight = RISK_HIGHLIGHT[item.risk_level] || RISK_HIGHLIGHT.rendah;
+              return (
+                <div
+                  key={item.asset_id}
+                  className={`grid grid-cols-[44px_minmax(220px,1fr)_76px_76px_76px_96px_192px] items-center gap-3 rounded-xl border px-4 py-3.5 transition-colors ${highlight.rowClass}`}
+                >
+                  <div className="flex justify-center">
+                    <span
+                      className={`tabular-nums inline-flex h-8 w-8 items-center justify-center rounded-lg text-[12px] font-bold ${highlight.rankPill}`}
+                    >
+                      {idx + 1}
+                    </span>
+                  </div>
+
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${highlight.iconClass}`}
+                    >
+                      <Icon name="Globe" size={16} strokeWidth={1.85} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className={`truncate text-[13.5px] font-bold ${highlight.ink}`}>
+                        {item.name}
+                      </p>
+                      <p className={`mt-0.5 truncate text-[12px] font-medium ${highlight.muted}`}>
+                        {item.hostname} &middot; {item.unit_name}
+                      </p>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+
+                  <span className={`tabular-nums text-center text-[13px] font-semibold ${highlight.ink}`}>
+                    {item.v_value.toFixed(2)}
+                  </span>
+                  <span className={`tabular-nums text-center text-[13px] font-semibold ${highlight.ink}`}>
+                    {item.k_value.toFixed(2)}
+                  </span>
+                  <span className={`tabular-nums text-center text-[13px] font-semibold ${highlight.ink}`}>
+                    {item.u_value.toFixed(2)}
+                  </span>
+
+                  <div className="flex justify-center">
+                    <span
+                      className={`inline-flex w-[82px] items-center justify-center rounded-full px-2.5 py-1 text-xs font-bold leading-none ${highlight.pillClass}`}
+                    >
+                      {highlight.label}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`tabular-nums inline-flex w-[52px] shrink-0 justify-center rounded-lg px-2 py-1 text-[13px] font-bold leading-none ${highlight.pillClass}`}
+                    >
+                      {item.risk_score.toFixed(1)}
+                    </span>
+                    <div className={`h-2.5 flex-1 overflow-hidden rounded-full ${highlight.trackClass}`}>
+                      <div
+                        className={`animate-bar-x h-full rounded-full ${highlight.barClass}`}
+                        style={{
+                          width: `${Math.min(100, item.risk_score)}%`,
+                          '--enter-delay': `${120 + idx * 45}ms`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {filtered.length === 0 && (
+              <div className="rounded-xl border border-line bg-surface-elevated px-6 py-12 text-center text-sm font-medium text-ink-muted">
+                Tidak ada aset pada tingkat risiko yang dipilih.
+              </div>
+            )}
+          </div>
         </div>
       </Card>
     </div>

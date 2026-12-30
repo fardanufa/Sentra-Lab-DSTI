@@ -1,96 +1,40 @@
-import { useId } from 'react';
-import { DataOriginBadge, Icon } from '../atoms';
+import { Icon } from '../atoms';
 
 const TONE_MAP = {
   indigo: {
-    cardStyle: {
-      background: 'linear-gradient(135deg, #5e5ce6 0%, #4b49c6 100%)',
-    },
-    borderClass: 'border-[#4543b8]',
-    textClass: 'text-white',
-    mutedTextClass: 'text-white/85',
-    iconWrap: 'border-white/25 bg-white/15 text-white',
-    badgeSurface: 'on-dark',
-    strokeColor: 'rgba(255, 255, 255, 0.72)',
-    dotFill: '#5452d6',
-    areaTopColor: 'rgba(255, 255, 255, 0.32)',
-    areaBottomColor: 'rgba(255, 255, 255, 0.06)',
-    barColor: 'rgba(255, 255, 255, 0.28)',
-    barPeakColor: 'rgba(255, 255, 255, 0.5)',
+    bg: 'var(--stat-indigo-bg)',
+    border: 'var(--stat-indigo-border)',
   },
   blue: {
-    cardStyle: {
-      background: 'linear-gradient(135deg, #2585e8 0%, #1769c7 100%)',
-    },
-    borderClass: 'border-[#155fb4]',
-    textClass: 'text-white',
-    mutedTextClass: 'text-white/85',
-    iconWrap: 'border-white/25 bg-white/15 text-white',
-    badgeSurface: 'on-dark',
-    strokeColor: 'rgba(255, 255, 255, 0.74)',
-    dotFill: '#1d75d6',
-    areaTopColor: 'rgba(255, 255, 255, 0.32)',
-    areaBottomColor: 'rgba(255, 255, 255, 0.06)',
-    barColor: 'rgba(255, 255, 255, 0.28)',
-    barPeakColor: 'rgba(255, 255, 255, 0.5)',
+    bg: 'var(--stat-blue-bg)',
+    border: 'var(--stat-blue-border)',
   },
-  amber: {
-    cardStyle: {
-      background: 'linear-gradient(135deg, #f5b82e 0%, #e49e12 100%)',
-    },
-    borderClass: 'border-[#d4910c]',
-    textClass: 'text-[#231a05]',
-    mutedTextClass: 'text-[#231a05]/80',
-    iconWrap: 'border-[#231a05]/18 bg-[#231a05]/10 text-[#231a05]',
-    badgeSurface: 'on-amber',
-    strokeColor: 'rgba(255, 255, 255, 0.78)',
-    dotFill: '#eaa61a',
-    areaTopColor: 'rgba(255, 255, 255, 0.36)',
-    areaBottomColor: 'rgba(255, 255, 255, 0.08)',
-    barColor: 'rgba(35, 26, 5, 0.18)',
-    barPeakColor: 'rgba(35, 26, 5, 0.32)',
+  slate: {
+    bg: 'var(--stat-slate-bg)',
+    border: 'var(--stat-slate-border)',
   },
-  coral: {
-    cardStyle: {
-      background: 'linear-gradient(135deg, #df5050 0%, #c63939 100%)',
-    },
-    borderClass: 'border-[#b53232]',
-    textClass: 'text-white',
-    mutedTextClass: 'text-white/85',
-    iconWrap: 'border-white/25 bg-white/15 text-white',
-    badgeSurface: 'on-dark',
-    strokeColor: 'rgba(255, 255, 255, 0.74)',
-    dotFill: '#d14343',
-    areaTopColor: 'rgba(255, 255, 255, 0.32)',
-    areaBottomColor: 'rgba(255, 255, 255, 0.06)',
-    barColor: 'rgba(255, 255, 255, 0.25)',
-    barPeakColor: 'rgba(255, 255, 255, 0.45)',
+  navy: {
+    bg: 'var(--stat-navy-bg)',
+    border: 'var(--stat-navy-border)',
   },
 };
 
 const TONE_ALIAS = {
-  navy: 'indigo',
   teal: 'blue',
-  critical: 'coral',
-};
-
-const DEFAULT_SERIES = {
-  'line-dots': [48, 40, 62, 60, 42, 30, 36, 26],
-  'smooth-dots': [22, 34, 29, 44, 58, 46, 52],
-  area: [24, 42, 38, 72, 60, 88, 64, 78, 56, 68],
-  bars: [58, 72, 44, 66, 38, 78, 52, 86, 62, 74, 48, 82, 54, 68],
+  amber: 'slate',
+  coral: 'navy',
+  critical: 'navy',
 };
 
 function buildCoords(values, width, height, padX, padTop, padBottom) {
-  const safeValues = values.length >= 2 ? values : [0, ...values, 0];
-  const min = Math.min(...safeValues);
-  const max = Math.max(...safeValues);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
   const span = max - min || 1;
   const usableW = width - padX * 2;
   const usableH = height - padTop - padBottom;
 
-  return safeValues.map((val, idx) => {
-    const x = padX + (idx / (safeValues.length - 1)) * usableW;
+  return values.map((val, idx) => {
+    const x = padX + (idx / (values.length - 1)) * usableW;
     const y = padTop + (1 - (val - min) / span) * usableH;
     return { x, y };
   });
@@ -117,16 +61,15 @@ function buildSmoothPath(points) {
   return path;
 }
 
-function TelemetrySparkline({ chartType, series, palette }) {
-  const gradientId = useId();
-  const data = series?.length >= 2 ? series : DEFAULT_SERIES[chartType] || DEFAULT_SERIES['line-dots'];
+function TelemetrySparkline({ chartType, series, bgColor }) {
+  if (!Array.isArray(series) || series.length < 2) return null;
 
   if (chartType === 'bars') {
     const width = 260;
-    const height = 54;
-    const max = Math.max(...data, 1);
+    const height = 52;
+    const max = Math.max(...series, 1);
     const gap = 5;
-    const barW = (width - gap * (data.length - 1)) / data.length;
+    const barW = (width - gap * (series.length - 1)) / series.length;
 
     return (
       <svg
@@ -135,7 +78,7 @@ function TelemetrySparkline({ chartType, series, palette }) {
         className="block h-13 w-full"
         aria-hidden="true"
       >
-        {data.map((val, idx) => {
+        {series.map((val, idx) => {
           const ratio = Math.max(0.18, val / max);
           const barH = Math.round(ratio * (height - 8));
           const x = idx * (barW + gap);
@@ -149,7 +92,7 @@ function TelemetrySparkline({ chartType, series, palette }) {
               width={barW}
               height={barH}
               rx={2}
-              fill={isPeak ? palette.barPeakColor : palette.barColor}
+              fill={isPeak ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.28)'}
             />
           );
         })}
@@ -159,8 +102,8 @@ function TelemetrySparkline({ chartType, series, palette }) {
 
   if (chartType === 'area') {
     const width = 260;
-    const height = 56;
-    const points = buildCoords(data, width, height, 0, 10, 6);
+    const height = 54;
+    const points = buildCoords(series, width, height, 0, 10, 6);
     const linePath = buildSmoothPath(points);
     const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
 
@@ -171,18 +114,12 @@ function TelemetrySparkline({ chartType, series, palette }) {
         className="block h-14 w-full"
         aria-hidden="true"
       >
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={palette.areaTopColor} />
-            <stop offset="100%" stopColor={palette.areaBottomColor} />
-          </linearGradient>
-        </defs>
-        <path d={areaPath} fill={`url(#${gradientId})`} />
+        <path d={areaPath} fill="rgba(255, 255, 255, 0.22)" />
         <path
           d={linePath}
           fill="none"
-          stroke={palette.strokeColor}
-          strokeWidth="1.8"
+          stroke="rgba(255, 255, 255, 0.88)"
+          strokeWidth="1.9"
           strokeLinecap="round"
         />
       </svg>
@@ -190,8 +127,8 @@ function TelemetrySparkline({ chartType, series, palette }) {
   }
 
   const width = 280;
-  const height = 54;
-  const points = buildCoords(data, width, height, 10, 10, 10);
+  const height = 52;
+  const points = buildCoords(series, width, height, 10, 10, 10);
   const path =
     chartType === 'smooth-dots'
       ? buildSmoothPath(points)
@@ -207,8 +144,8 @@ function TelemetrySparkline({ chartType, series, palette }) {
       <path
         d={path}
         fill="none"
-        stroke={palette.strokeColor}
-        strokeWidth="1.75"
+        stroke="rgba(255, 255, 255, 0.85)"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -218,9 +155,9 @@ function TelemetrySparkline({ chartType, series, palette }) {
           cx={pt.x}
           cy={pt.y}
           r="3.2"
-          fill={palette.dotFill}
-          stroke="rgba(255, 255, 255, 0.88)"
-          strokeWidth="1.5"
+          fill={bgColor}
+          stroke="white"
+          strokeWidth="1.75"
         />
       ))}
     </svg>
@@ -235,74 +172,66 @@ export function StatCard({
   tone = 'indigo',
   icon = 'Globe',
   hint,
-  origin,
   chartType = 'line-dots',
   series,
   delayMs = 0,
 }) {
   const resolvedTone = TONE_ALIAS[tone] || tone;
   const palette = TONE_MAP[resolvedTone] || TONE_MAP.indigo;
+  const hasSparkline = Array.isArray(series) && series.length >= 2;
   const hasFullBleedSparkline = chartType === 'area' || chartType === 'bars';
 
   return (
     <article
-      className={`animate-enter relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border shadow-[0_6px_18px_-8px_rgba(17,36,50,0.32)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_rgba(17,36,50,0.38)] ${palette.borderClass} ${palette.textClass}`}
+      className="animate-enter relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
       style={{
-        ...palette.cardStyle,
+        backgroundColor: palette.bg,
+        borderColor: palette.border,
         '--enter-delay': `${delayMs}ms`,
       }}
     >
-      <div
-        className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/15"
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 px-5 pt-5 pb-2">
+      <div className={`relative z-10 px-5 pt-5 ${hasSparkline ? 'pb-2' : 'pb-5'}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="tabular-nums text-[30px] font-bold leading-none tracking-[-0.03em]">
+            <p className="text-[12.5px] font-semibold leading-snug text-white/90">
+              {label}
+            </p>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="tabular-nums text-[30px] font-bold leading-none tracking-[-0.03em] text-white">
                 {value}
               </span>
               {unit && (
-                <span className={`text-[13.5px] font-semibold ${palette.mutedTextClass}`}>
+                <span className="text-[13px] font-semibold text-white/90">
                   {unit}
                 </span>
               )}
-              {delta && (
-                <span className={`text-[12.5px] font-semibold ${palette.mutedTextClass}`}>
-                  ({delta})
-                </span>
-              )}
             </div>
-
-            <p className={`mt-1.5 text-[13.5px] font-semibold leading-snug ${palette.mutedTextClass}`}>
-              {label}
-            </p>
+            {delta && (
+              <span className="mt-2.5 inline-flex items-center rounded-full bg-white/18 px-2.5 py-0.5 text-[11px] font-semibold leading-tight text-white">
+                {delta}
+              </span>
+            )}
           </div>
 
-          <span
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${palette.iconWrap}`}
-          >
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/16 text-white">
             <Icon name={icon} size={18} strokeWidth={2} />
           </span>
         </div>
 
-        {(origin || hint) && (
+        {hint && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {origin && <DataOriginBadge origin={origin} surface={palette.badgeSurface} />}
-            {hint && (
-              <span className={`text-[11.5px] font-medium ${palette.mutedTextClass}`}>
-                {hint}
-              </span>
-            )}
+            <span className="text-xs font-medium text-white/90">
+              {hint}
+            </span>
           </div>
         )}
       </div>
 
-      <div className={`relative z-10 mt-2 ${hasFullBleedSparkline ? 'px-0 pt-1' : 'px-3 pb-2'}`}>
-        <TelemetrySparkline chartType={chartType} series={series} palette={palette} />
-      </div>
+      {hasSparkline && (
+        <div className={`relative z-10 mt-2 ${hasFullBleedSparkline ? 'px-0 pt-1' : 'px-3 pb-2'}`}>
+          <TelemetrySparkline chartType={chartType} series={series} bgColor={palette.bg} />
+        </div>
+      )}
     </article>
   );
 }

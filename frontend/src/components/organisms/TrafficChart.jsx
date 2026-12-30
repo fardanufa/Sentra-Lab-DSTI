@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
   Area,
   AreaChart,
@@ -8,7 +9,6 @@ import {
   YAxis,
 } from 'recharts';
 import { formatNumber } from '../../utils/format';
-import { DataOriginBadge } from '../atoms';
 
 function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -19,7 +19,7 @@ function CustomTooltip({ active, payload, label }) {
       <p className="text-[11.5px] font-semibold text-ink-muted">Pukul {label}</p>
       <div className="mt-1.5 flex items-center gap-3 text-xs">
         <span className="flex items-center gap-1.5 font-medium text-ink-secondary">
-          <span className="h-2 w-2 rounded-[2px] bg-teal-600" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-[2px] bg-brand-600" aria-hidden="true" />
           Trafik HTTP
         </span>
         <span className="tabular-nums font-bold text-ink">
@@ -30,7 +30,8 @@ function CustomTooltip({ active, payload, label }) {
   );
 }
 
-export function TrafficChart({ series = [], origin, delayMs = 340 }) {
+export function TrafficChart({ series = [], delayMs = 340 }) {
+  const gradientId = useId();
   const totalRequests = series.reduce((sum, item) => sum + (Number(item.requests) || 0), 0);
   const peakPoint = series.reduce(
     (best, item) => (Number(item.requests) > Number(best?.requests ?? -1) ? item : best),
@@ -55,15 +56,13 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
             {peakPoint ? (
               <>
                 {' · '}puncak pukul{' '}
-                <span className="font-bold text-teal-700">{peakPoint.hour}</span>
+                <span className="font-bold text-brand-700 dark:text-brand-400">{peakPoint.hour}</span>
               </>
             ) : (
               ''
             )}
           </p>
         </div>
-
-        {origin && <DataOriginBadge origin={origin} />}
       </div>
 
       <div className="min-h-[272px] flex-1">
@@ -71,9 +70,9 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={series} margin={{ top: 10, right: 10, left: -12, bottom: 2 }}>
               <defs>
-                <linearGradient id="sentraTealArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6b5ce7" stopOpacity={0.26} />
-                  <stop offset="100%" stopColor="#6b5ce7" stopOpacity={0.02} />
+                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--chart-stroke)" stopOpacity={0.26} />
+                  <stop offset="100%" stopColor="var(--chart-stroke)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke="var(--line-subtle)" strokeDasharray="3 4" />
@@ -93,16 +92,16 @@ export function TrafficChart({ series = [], origin, delayMs = 340 }) {
                 allowDecimals={false}
               />
               <Tooltip
-                cursor={{ stroke: '#6b5ce7', strokeWidth: 1.5, strokeDasharray: '3 3' }}
+                cursor={{ stroke: 'var(--chart-stroke)', strokeWidth: 1.5, strokeDasharray: '3 3' }}
                 content={<CustomTooltip />}
               />
               <Area
                 type="monotone"
                 dataKey="requests"
-                stroke="#6b5ce7"
+                stroke="var(--chart-stroke)"
                 strokeWidth={2.5}
-                fill="url(#sentraTealArea)"
-                activeDot={{ r: 5, fill: '#6b5ce7', stroke: '#ffffff', strokeWidth: 2 }}
+                fill={`url(#${gradientId})`}
+                activeDot={{ r: 5, fill: 'var(--chart-stroke)', stroke: 'white', strokeWidth: 2 }}
                 isAnimationActive
                 animationDuration={850}
                 animationEasing="ease-out"

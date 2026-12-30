@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { listAuditLogs } from '../../services/moduleServices';
-import { DATA_ORIGINS, ROLE_LABELS } from '../../utils/constants';
+import { ROLE_LABELS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/format';
-import { Card, DataOriginBadge, Spinner, StatusDot } from '../atoms';
+import { Card, Spinner, StatusDot } from '../atoms';
 import { PageHeader, SearchBar } from '../molecules';
 
 const ACTION_META = {
@@ -54,7 +54,6 @@ export function AuditLogsPage() {
       <PageHeader
         title="Audit Log"
         description="Jejak aktivitas perubahan data serta catatan penolakan akses lintas unit oleh backend."
-        actions={<DataOriginBadge origin={DATA_ORIGINS.OBSERVED_LAB} />}
       />
 
       <Card className="overflow-hidden">
@@ -70,7 +69,7 @@ export function AuditLogsPage() {
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
             aria-label="Filter jenis aksi"
-            className="h-10 rounded-lg border border-line bg-surface-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="h-10 rounded-lg border border-line bg-surface-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
           >
             <option value="">Semua aktivitas</option>
             <option value="asset.created">Aset dibuat</option>

@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
-import { DataOriginBadge } from '../atoms';
 import { SearchBar, ServiceStatusRow } from '../molecules';
 
-export function ServiceStatusList({ items = [], origin, delayMs = 430 }) {
+export function ServiceStatusList({ items = [], delayMs = 430 }) {
   const [query, setQuery] = useState('');
 
   const maxLatencyMs = useMemo(() => {
@@ -35,7 +34,6 @@ export function ServiceStatusList({ items = [], origin, delayMs = 430 }) {
             <h2 className="text-[16px] font-bold tracking-[-0.015em] text-ink">
               Status layanan target
             </h2>
-            {origin && <DataOriginBadge origin={origin} />}
           </div>
           <p className="mt-0.5 text-[12.5px] font-medium text-ink-muted">
             Health check berkala (interval 30 detik, timeout 5 detik)

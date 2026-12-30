@@ -1,28 +1,19 @@
-const DOT_COLORS = {
-  teal: 'bg-status-online',
-  red: 'bg-status-offline',
-  amber: 'bg-risk-high',
-  blue: 'bg-risk-medium',
-  neutral: 'bg-ink-muted',
-};
-
-const TEXT_COLORS = {
-  teal: 'text-risk-low-ink',
-  red: 'text-risk-critical-ink',
-  amber: 'text-risk-high-ink',
-  blue: 'text-risk-medium-ink',
-  neutral: 'text-ink-secondary',
+const PILL_COLORS = {
+  teal: 'bg-[var(--badge-brand-bg)] text-[var(--badge-brand-ink)]',
+  red: 'bg-[var(--badge-red-bg)] text-[var(--badge-red-ink)]',
+  orange: 'bg-[var(--badge-orange-bg)] text-[var(--badge-orange-ink)]',
+  yellow: 'bg-[var(--badge-yellow-bg)] text-[var(--badge-yellow-ink)]',
+  green: 'bg-[var(--badge-green-bg)] text-[var(--badge-green-ink)]',
+  amber: 'bg-[var(--badge-amber-bg)] text-[var(--badge-amber-ink)]',
+  blue: 'bg-[var(--badge-blue-bg)] text-[var(--badge-blue-ink)]',
+  neutral: 'bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-ink)]',
 };
 
 export function StatusDot({ tone = 'neutral', label, className = '' }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 whitespace-nowrap text-[12.5px] font-semibold leading-none ${TEXT_COLORS[tone] || TEXT_COLORS.neutral} ${className}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-1 whitespace-nowrap text-xs font-semibold leading-none ${PILL_COLORS[tone] || PILL_COLORS.neutral} ${className}`}
     >
-      <span
-        className={`h-2 w-2 shrink-0 rounded-full ${DOT_COLORS[tone] || DOT_COLORS.neutral}`}
-        aria-hidden="true"
-      />
       <span>{label}</span>
     </span>
   );

@@ -1,18 +1,50 @@
+import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import {
-  AssetsPage,
-  AuditLogsPage,
-  DashboardPage,
-  GovernancePage,
-  LoginPage,
-  LogsPage,
-  RisksPage,
-  UsersPage,
-  VulnerabilitiesPage,
-} from './components/pages';
+import { Spinner } from './components/atoms';
 import { DashboardLayout } from './components/templates';
 import { useAuth } from './hooks/useAuth';
 import { ROLES } from './utils/constants';
+
+const LoginPage = lazy(() =>
+  import('./components/pages/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const DashboardPage = lazy(() =>
+  import('./components/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const AssetsPage = lazy(() =>
+  import('./components/pages/AssetsPage').then((m) => ({ default: m.AssetsPage }))
+);
+const LogsPage = lazy(() =>
+  import('./components/pages/LogsPage').then((m) => ({ default: m.LogsPage }))
+);
+const VulnerabilitiesPage = lazy(() =>
+  import('./components/pages/VulnerabilitiesPage').then((m) => ({ default: m.VulnerabilitiesPage }))
+);
+const RisksPage = lazy(() =>
+  import('./components/pages/RisksPage').then((m) => ({ default: m.RisksPage }))
+);
+const GovernancePage = lazy(() =>
+  import('./components/pages/GovernancePage').then((m) => ({ default: m.GovernancePage }))
+);
+const UsersPage = lazy(() =>
+  import('./components/pages/UsersPage').then((m) => ({ default: m.UsersPage }))
+);
+const AuditLogsPage = lazy(() =>
+  import('./components/pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage }))
+);
+
+function RouteFallback({ fullScreen = false }) {
+  return (
+    <div
+      className={`flex items-center justify-center gap-3 text-sm font-medium text-ink-secondary ${
+        fullScreen ? 'min-h-dvh bg-surface-app' : 'py-24'
+      }`}
+    >
+      <Spinner />
+      <span>Memuat halaman...</span>
+    </div>
+  );
+}
 
 function ProtectedShell({ allowedRoles, children }) {
   const { isAuthenticated, user, logout } = useAuth();
@@ -38,7 +70,7 @@ function ProtectedShell({ allowedRoles, children }) {
 
   return (
     <DashboardLayout user={user} onLogout={logout}>
-      {children}
+      <Suspense fallback={<RouteFallback />}>{children}</Suspense>
     </DashboardLayout>
   );
 }
@@ -46,7 +78,14 @@ function ProtectedShell({ allowedRoles, children }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/login"
+        element={
+          <Suspense fallback={<RouteFallback fullScreen />}>
+            <LoginPage />
+          </Suspense>
+        }
+      />
 
       <Route
         path="/"

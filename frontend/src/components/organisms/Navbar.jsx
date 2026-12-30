@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';
 import { getMockNotifications } from '../../services/moduleServices';
-import { APP_ENV_LABEL, APP_NAME, NAV_ITEMS, ROLE_LABELS } from '../../utils/constants';
+import { APP_NAME, NAV_ITEMS, ROLE_LABELS } from '../../utils/constants';
 import { BrandMark, Icon } from '../atoms';
 
 const NOTIF_DOT_COLORS = {
@@ -26,6 +26,7 @@ export function Navbar({
   sidebarCollapsed = false,
   onToggleCollapse,
   onToggleMenu,
+  menuButtonRef,
   onLogout,
 }) {
   const location = useLocation();
@@ -37,6 +38,7 @@ export function Navbar({
   const menuRef = useRef(null);
   const notifRef = useRef(null);
   const triggerRef = useRef(null);
+  const notifTriggerRef = useRef(null);
 
   const roleLabel = ROLE_LABELS[user?.role] || 'Pengguna';
   const currentNav = NAV_ITEMS.find((item) => item.path === location.pathname);
@@ -63,8 +65,14 @@ export function Navbar({
     };
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setMenuOpen(false);
-        setNotifOpen(false);
+        if (menuOpen) {
+          setMenuOpen(false);
+          triggerRef.current?.focus();
+        }
+        if (notifOpen) {
+          setNotifOpen(false);
+          notifTriggerRef.current?.focus();
+        }
       }
     };
     document.addEventListener('pointerdown', onPointerDown);
@@ -88,17 +96,18 @@ export function Navbar({
   }
 
   const iconButtonClass =
-    'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-elevated text-ink-secondary shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-teal-500/40 hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-600/20 dark:hover:text-[#c4b5fd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40';
+    'touch-target h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-elevated text-ink-secondary shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-brand-500/40 hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-600/20 dark:hover:text-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40';
 
   return (
     <header className="sticky top-0 z-30 shrink-0 border-b border-line/80 bg-surface-card/95 px-4 backdrop-blur-sm lg:px-6">
       <div className="flex h-[68px] items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={onToggleMenu}
             aria-label="Buka menu navigasi"
-            className={`${iconButtonClass} lg:hidden`}
+            className={`${iconButtonClass} inline-flex lg:hidden`}
           >
             <Icon name="Menu" size={18} />
           </button>
@@ -120,7 +129,7 @@ export function Navbar({
 
           <div className="flex items-center gap-2.5 lg:hidden">
             <BrandMark size={24} />
-            <span className="font-display text-sm font-bold text-ink">{APP_NAME}</span>
+            <span className="whitespace-nowrap font-display text-sm font-bold text-ink">{APP_NAME}</span>
           </div>
 
           <div className="hidden min-w-0 items-center gap-2 text-[13px] lg:flex">
@@ -131,14 +140,6 @@ export function Navbar({
         </div>
 
         <div className="flex items-center gap-2">
-          <span
-            title="Lingkungan laboratorium terisolasi (Dummy Lab)"
-            className="hidden items-center gap-1.5 px-2 text-xs font-medium text-ink-secondary sm:inline-flex"
-          >
-            <span className="h-2 w-2 rounded-full bg-teal-600" aria-hidden="true" />
-            <span>{APP_ENV_LABEL}</span>
-          </span>
-
           <button
             type="button"
             onClick={toggleFullscreen}
@@ -154,13 +155,14 @@ export function Navbar({
             onClick={toggleTheme}
             aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
             title={isDark ? 'Mode terang' : 'Mode gelap'}
-            className={iconButtonClass}
+            className={`${iconButtonClass} inline-flex`}
           >
             <Icon name={isDark ? 'Sun' : 'Moon'} size={15} strokeWidth={1.85} />
           </button>
 
           <div ref={notifRef} className="relative">
             <button
+              ref={notifTriggerRef}
               type="button"
               onClick={() => {
                 setNotifOpen((prev) => !prev);
@@ -168,7 +170,7 @@ export function Navbar({
               }}
               aria-label="Notifikasi"
               aria-expanded={notifOpen}
-              className={`${iconButtonClass} relative`}
+              className={`${iconButtonClass} relative inline-flex`}
             >
               <Icon name="Bell" size={15} strokeWidth={1.85} />
               {unreadCount > 0 && (
@@ -193,7 +195,7 @@ export function Navbar({
                     <button
                       type="button"
                       onClick={markAllRead}
-                      className="inline-flex items-center gap-1 text-[11.5px] font-medium text-teal-600 hover:underline dark:text-[#a78bfa]"
+                      className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-600 hover:underline dark:text-brand-400"
                     >
                       <Icon name="CheckCheck" size={13} />
                       <span>Tandai dibaca</span>
@@ -245,27 +247,27 @@ export function Navbar({
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               aria-label="Menu pengguna"
-              className="flex h-9 items-center gap-2 rounded-xl border border-line bg-surface-card px-1.5 shadow-[0_1px_2px_rgba(17,36,50,0.04)] transition-colors hover:border-teal-500/40 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 sm:px-2.5"
+              className="flex h-11 items-center gap-2.5 rounded-xl border border-line bg-surface-card px-2 shadow-[0_1px_2px_rgba(17,36,50,0.04)] transition-colors hover:border-brand-500/40 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 md:pr-3"
             >
               <span
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 text-[11px] font-bold text-white"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold leading-none text-white"
                 aria-hidden="true"
               >
                 {getInitials(user?.name || roleLabel)}
               </span>
-              <span className="hidden text-left md:block">
-                <span className="block text-[12px] font-semibold leading-none text-ink">
+              <span className="hidden min-w-0 flex-col justify-center gap-0.5 text-left md:flex">
+                <span className="block truncate text-[12.5px] font-semibold leading-tight text-ink">
                   {user?.name || roleLabel}
                 </span>
-                <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-ink-muted">
-                  <Icon name="ShieldCheck" size={11.5} className="text-teal-600 dark:text-[#a78bfa]" />
+                <span className="flex items-center gap-1 text-[11px] font-medium leading-tight text-ink-muted">
+                  <Icon name="ShieldCheck" size={11.5} className="shrink-0 text-brand-600 dark:text-brand-400" />
                   <span>{roleLabel}</span>
                 </span>
               </span>
               <Icon
                 name="ChevronDown"
                 size={14}
-                className={`hidden text-ink-muted transition-transform duration-150 sm:block ${
+                className={`hidden shrink-0 text-ink-muted transition-transform duration-150 md:block ${
                   menuOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -286,7 +288,7 @@ export function Navbar({
                       {user.email}
                     </p>
                   )}
-                  <p className="mt-1.5 text-[11.5px] font-medium text-teal-700 dark:text-[#c4b5fd]">
+                  <p className="mt-1.5 text-[11.5px] font-medium text-brand-700 dark:text-brand-300">
                     {roleLabel}
                     {user?.unit_name ? (
                       <span className="text-ink-muted"> &middot; {user.unit_name}</span>

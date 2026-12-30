@@ -1,43 +1,49 @@
-const DOT_TONE_CLASSES = {
-  neutral: 'bg-ink-muted',
-  navy: 'bg-navy-800',
-  teal: 'bg-risk-low',
-  amber: 'bg-risk-high',
-  blue: 'bg-risk-medium',
-  red: 'bg-risk-critical',
-};
-
-const SUBTLE_TONE_CLASSES = {
-  neutral: 'border-line bg-surface-elevated text-ink-secondary',
-  navy: 'border-[#cad4dc] bg-[#edf2f5] text-navy-900',
-  teal: 'border-risk-low-border bg-risk-low-bg text-risk-low-ink',
-  amber: 'border-risk-high-border bg-risk-high-bg text-risk-high-ink',
-  blue: 'border-risk-medium-border bg-risk-medium-bg text-risk-medium-ink',
-  red: 'border-risk-critical-border bg-risk-critical-bg text-risk-critical-ink',
-};
-
 const SOLID_TONE_CLASSES = {
-  neutral: 'border-navy-800 bg-navy-900 text-white',
-  navy: 'border-navy-800 bg-navy-900 text-white',
-  teal: 'border-teal-700 bg-teal-600 text-white',
-  amber: 'border-risk-high bg-risk-high text-white',
-  blue: 'border-risk-medium bg-risk-medium text-white',
-  red: 'border-risk-critical bg-risk-critical text-white',
+  neutral: 'bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-ink)]',
+  navy: 'bg-[var(--badge-navy-bg)] text-[var(--badge-navy-ink)]',
+  teal: 'bg-[var(--badge-brand-bg)] text-[var(--badge-brand-ink)]',
+  amber: 'bg-[var(--badge-amber-bg)] text-[var(--badge-amber-ink)]',
+  orange: 'bg-[var(--badge-orange-bg)] text-[var(--badge-orange-ink)]',
+  yellow: 'bg-[var(--badge-yellow-bg)] text-[var(--badge-yellow-ink)]',
+  green: 'bg-[var(--badge-green-bg)] text-[var(--badge-green-ink)]',
+  blue: 'bg-[var(--badge-blue-bg)] text-[var(--badge-blue-ink)]',
+  cyan: 'bg-[var(--badge-cyan-bg)] text-[var(--badge-cyan-ink)]',
+  purple: 'bg-[var(--badge-purple-bg)] text-[var(--badge-purple-ink)]',
+  red: 'bg-[var(--badge-red-bg)] text-[var(--badge-red-ink)]',
 };
 
 const PLAIN_TONE_CLASSES = {
   neutral: 'text-ink-secondary',
-  navy: 'text-navy-900',
+  navy: 'text-ink dark:text-brand-200',
   teal: 'text-risk-low-ink',
   amber: 'text-risk-high-ink',
-  blue: 'text-risk-medium-ink',
+  orange: 'text-risk-high-ink',
+  yellow: 'text-risk-medium-ink',
+  green: 'text-risk-low-ink',
+  blue: 'text-brand-700 dark:text-brand-300',
+  cyan: 'text-cyan-700 dark:text-cyan-300',
+  purple: 'text-brand-700 dark:text-brand-300',
   red: 'text-risk-critical-ink',
+};
+
+const DOT_TONE_CLASSES = {
+  neutral: 'bg-current opacity-85',
+  navy: 'bg-current opacity-85',
+  teal: 'bg-current opacity-90',
+  amber: 'bg-current opacity-90',
+  orange: 'bg-current opacity-90',
+  yellow: 'bg-current opacity-90',
+  green: 'bg-current opacity-90',
+  blue: 'bg-current opacity-90',
+  cyan: 'bg-current opacity-90',
+  purple: 'bg-current opacity-90',
+  red: 'bg-current opacity-90',
 };
 
 export function Badge({
   children,
   tone = 'neutral',
-  variant = 'subtle',
+  variant = 'solid',
   showDot = false,
   className = '',
   title,
@@ -45,26 +51,23 @@ export function Badge({
   let toneClass;
   if (variant === 'plain') {
     toneClass = `bg-transparent px-0 py-0 ${PLAIN_TONE_CLASSES[tone] || PLAIN_TONE_CLASSES.neutral}`;
-  } else if (variant === 'solid') {
-    toneClass = `rounded-full border px-2.5 py-1 ${SOLID_TONE_CLASSES[tone] || SOLID_TONE_CLASSES.neutral}`;
   } else if (variant === 'outline') {
-    toneClass = 'rounded-full border border-line-strong bg-surface-card px-2.5 py-1 text-ink-secondary';
+    toneClass =
+      'rounded-full border border-line-strong bg-surface-card px-2.5 py-1 text-ink-secondary';
   } else {
-    toneClass = `rounded-full border px-2.5 py-1 ${SUBTLE_TONE_CLASSES[tone] || SUBTLE_TONE_CLASSES.neutral}`;
+    toneClass = `rounded-full px-2.5 py-1 ${SOLID_TONE_CLASSES[tone] || SOLID_TONE_CLASSES.neutral}`;
   }
-
-  const dotClass =
-    variant === 'solid'
-      ? 'bg-white/90'
-      : DOT_TONE_CLASSES[tone] || DOT_TONE_CLASSES.neutral;
 
   return (
     <span
       title={title}
-      className={`inline-flex max-w-full shrink-0 items-center gap-1.5 font-sans text-[11.5px] font-semibold leading-none whitespace-nowrap ${toneClass} ${className}`}
+      className={`inline-flex max-w-full shrink-0 items-center gap-1.5 font-sans text-xs font-semibold leading-none whitespace-nowrap ${toneClass} ${className}`}
     >
       {showDot && (
-        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
+        <span
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT_TONE_CLASSES[tone] || DOT_TONE_CLASSES.neutral}`}
+          aria-hidden="true"
+        />
       )}
       <span className="truncate">{children}</span>
     </span>

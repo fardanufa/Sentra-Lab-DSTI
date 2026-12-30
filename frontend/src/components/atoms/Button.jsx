@@ -1,18 +1,18 @@
 const VARIANT_CLASSES = {
   primary:
-    'bg-teal-600 text-white hover:bg-teal-700 border border-teal-600 focus-visible:ring-teal-500/40',
+    'bg-brand-600 text-white hover:bg-brand-700 border border-brand-600 focus-visible:ring-brand-500/40',
   navy:
     'bg-navy-900 text-white hover:bg-navy-800 border border-navy-900 focus-visible:ring-navy-700/40',
   secondary:
-    'bg-surface-card text-ink border border-line-strong hover:bg-surface-elevated focus-visible:ring-teal-500/35',
+    'bg-surface-card text-ink border border-line-strong hover:bg-surface-elevated focus-visible:ring-brand-500/35',
   ghost:
-    'bg-transparent text-ink-secondary hover:bg-surface-muted hover:text-ink border border-transparent focus-visible:ring-teal-500/35',
+    'bg-transparent text-ink-secondary hover:bg-surface-muted hover:text-ink border border-transparent focus-visible:ring-brand-500/35',
   danger:
     'bg-risk-critical text-white hover:opacity-90 border border-risk-critical focus-visible:ring-risk-critical/40',
 };
 
 const SIZE_CLASSES = {
-  sm: 'h-8 px-3 text-xs gap-1.5',
+  sm: 'h-9 px-3 text-xs gap-1.5',
   md: 'h-10 px-4 text-[13px] gap-2',
 };
 

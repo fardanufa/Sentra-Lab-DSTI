@@ -4,7 +4,7 @@ export function Spinner({ size = 'md', className = '' }) {
     <span
       role="status"
       aria-label="Memuat"
-      className={`inline-block animate-spin rounded-full border-line-strong border-t-teal-600 ${sizeClass} ${className}`}
+      className={`inline-block animate-spin rounded-full border-line-strong border-t-brand-600 ${sizeClass} ${className}`}
     />
   );
 }

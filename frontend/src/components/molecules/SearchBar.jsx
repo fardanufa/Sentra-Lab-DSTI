@@ -1,6 +1,6 @@
 import { Icon, Input } from '../atoms';
 
-export function SearchBar({ value, onChange, placeholder = 'Cari', className = '', id }) {
+export function SearchBar({ value, onChange, placeholder = 'Cari', ariaLabel, className = '', id }) {
   return (
     <div className={`relative ${className}`}>
       <Icon
@@ -15,6 +15,7 @@ export function SearchBar({ value, onChange, placeholder = 'Cari', className = '
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={ariaLabel || placeholder}
         className="h-9 rounded-lg border-line-strong bg-surface-elevated pl-9 pr-3 text-[12.5px] focus:bg-surface-card"
       />
     </div>

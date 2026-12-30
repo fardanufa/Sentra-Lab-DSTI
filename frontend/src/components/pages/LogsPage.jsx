@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { getMockLogs } from '../../services/moduleServices';
-import { DATA_ORIGINS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/format';
-import { Card, CardContent, DataOriginBadge, Icon, StatusDot } from '../atoms';
+import { Card, CardContent, Icon, StatusDot } from '../atoms';
 import { PageHeader, SearchBar } from '../molecules';
 
 function getHttpTone(status) {
@@ -51,19 +50,18 @@ export function LogsPage() {
       <PageHeader
         title="Log & Uptime"
         description="Event terstruktur Nginx dari collector laboratorium dan hasil pemantauan respons layanan."
-        actions={<DataOriginBadge origin={DATA_ORIGINS.OBSERVED_LAB} />}
       />
 
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((item) => (
           <Card key={item.label}>
             <CardContent className="flex items-center gap-3.5 pt-5">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-elevated text-teal-600 dark:text-[#a78bfa]">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-elevated text-brand-600 dark:text-brand-400">
                 <Icon name={item.icon} size={18} strokeWidth={1.8} />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[12px] font-medium text-ink-muted">{item.label}</p>
-                <p className="tabular-nums mt-0.5 text-[22px] font-bold leading-tight text-ink">
+                <p className="text-[12px] font-medium leading-snug text-ink-muted">{item.label}</p>
+                <p className="tabular-nums mt-0.5 whitespace-nowrap text-[22px] font-bold leading-tight text-ink">
                   {item.value}
                 </p>
               </div>
@@ -86,7 +84,7 @@ export function LogsPage() {
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
               aria-label="Filter sumber log"
-              className="h-10 rounded-lg border border-line bg-surface-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="h-10 rounded-lg border border-line bg-surface-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             >
               <option value="">Semua sumber</option>
               <option value="nginx-access">nginx-access</option>
@@ -110,14 +108,25 @@ export function LogsPage() {
                 {filtered.map((item) => (
                   <tr
                     key={item.id}
+                    aria-selected={selected?.id === item.id}
                     onClick={() => setSelected(item)}
                     className={`cursor-pointer transition-colors hover:bg-surface-elevated ${
                       selected?.id === item.id ? 'bg-surface-elevated/80' : ''
                     }`}
                   >
                     <td className="px-5 py-3.5">
-                      <p className="text-[13.5px] font-semibold text-ink">{item.hostname}</p>
-                      <p className="mt-0.5 text-[11.5px] text-ink-muted">{item.test_id}</p>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelected(item);
+                        }}
+                        aria-label={`Lihat detail event ${item.hostname} ${item.path}`}
+                        className="block rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
+                      >
+                        <p className="text-[13.5px] font-semibold text-ink">{item.hostname}</p>
+                        <p className="mt-0.5 text-xs text-ink-muted">{item.test_id}</p>
+                      </button>
                     </td>
                     <td className="px-4 py-3.5 text-[13px] font-medium text-ink-secondary">
                       <span className="font-semibold text-ink">{item.method}</span> {item.path}
@@ -158,7 +167,7 @@ export function LogsPage() {
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="Tutup detail event"
-                  className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink"
+                  className="touch-target inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                 >
                   <Icon name="X" size={16} />
                 </button>
@@ -174,7 +183,7 @@ export function LogsPage() {
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-ink-muted">Label X-Test-Id</dt>
-                  <dd className="font-semibold text-teal-600 dark:text-[#a78bfa]">{selected.test_id}</dd>
+                  <dd className="font-semibold text-brand-600 dark:text-brand-400">{selected.test_id}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-ink-muted">Metode &amp; path</dt>

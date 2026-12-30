@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { MOCK_UNITS } from '../../services/mockModuleData';
 import { getMockUsersDirectory } from '../../services/moduleServices';
 import { ROLE_LABELS, ROLES } from '../../utils/constants';
-import { Button, Card, CardContent, Icon, Input } from '../atoms';
-import { PageHeader, SearchBar } from '../molecules';
+import { Button, Card, CardContent, Icon } from '../atoms';
+import { FormField, PageHeader, SearchBar } from '../molecules';
 
 const ROLE_PILL_CLASSES = {
   [ROLES.ADMIN]:
-    'border border-teal-500/25 bg-teal-50 text-teal-700 dark:border-teal-500/35 dark:bg-teal-600/20 dark:text-[#c4b5fd]',
+    'border border-brand-500/25 bg-brand-50 text-brand-700 dark:border-brand-500/35 dark:bg-brand-600/20 dark:text-brand-300',
   [ROLES.PIC]:
     'border border-line bg-surface-elevated text-ink-secondary dark:border-white/10 dark:text-slate-300',
   [ROLES.VIEWER]:
@@ -71,7 +71,7 @@ export function UsersPage() {
   }
 
   const selectClass =
-    'h-10 rounded-lg border border-line bg-surface-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20';
+    'h-10 rounded-lg border border-line bg-surface-card pl-3 pr-8 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20';
 
   const summaryCards = [
     {
@@ -79,14 +79,14 @@ export function UsersPage() {
       value: users.length,
       caption: 'Semua pengguna terdaftar',
       icon: 'Users',
-      valueClass: 'text-teal-600 dark:text-[#a78bfa]',
+      valueClass: 'text-brand-600 dark:text-brand-400',
     },
     {
       label: 'Akun Aktif',
       value: activeCount,
       caption: 'Pengguna dengan akses normal',
       icon: 'CheckCircle2',
-      valueClass: 'text-teal-600 dark:text-[#a78bfa]',
+      valueClass: 'text-brand-600 dark:text-brand-400',
     },
     {
       label: 'Akun Nonaktif',
@@ -120,9 +120,9 @@ export function UsersPage() {
             type="button"
             onClick={() => setFeedback('')}
             aria-label="Tutup pemberitahuan"
-            className="opacity-70 transition-opacity hover:opacity-100"
+            className="touch-target inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-risk-low-ink transition-colors hover:bg-risk-low-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
-            <Icon name="X" size={15} />
+            <Icon name="X" size={16} />
           </button>
         </div>
       )}
@@ -138,40 +138,56 @@ export function UsersPage() {
               onSubmit={handleCreate}
               className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
             >
-              <Input
-                placeholder="Nama lengkap"
+              <FormField
+                id="user-name"
+                label="Nama lengkap"
+                placeholder="Nama pengguna"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 required
               />
-              <Input
+              <FormField
+                id="user-email"
+                label="Email laboratorium"
                 type="email"
-                placeholder="Email laboratorium"
+                placeholder="nama@sentra.lab.test"
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 required
               />
-              <select
-                value={form.unit_id}
-                onChange={(e) => setForm((f) => ({ ...f, unit_id: e.target.value }))}
-                className={selectClass}
-                aria-label="Pilih unit"
-              >
-                {MOCK_UNITS.map((u) => (
-                  <option key={u.id} value={u.id}>{u.name}</option>
-                ))}
-              </select>
-              <select
-                value={form.role}
-                onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-                className={selectClass}
-                aria-label="Pilih peran"
-              >
-                <option value={ROLES.VIEWER}>Viewer</option>
-                <option value={ROLES.PIC}>PIC Unit</option>
-                <option value={ROLES.ADMIN}>Admin</option>
-              </select>
-              <Button type="submit">Simpan akun</Button>
+              <div className="space-y-1.5">
+                <label htmlFor="user-unit" className="block text-[13px] font-medium leading-none text-ink">
+                  Unit kerja
+                </label>
+                <select
+                  id="user-unit"
+                  value={form.unit_id}
+                  onChange={(e) => setForm((f) => ({ ...f, unit_id: e.target.value }))}
+                  className={`${selectClass} w-full`}
+                >
+                  {MOCK_UNITS.map((u) => (
+                    <option key={u.id} value={u.id}>{u.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="user-role" className="block text-[13px] font-medium leading-none text-ink">
+                  Peran akses
+                </label>
+                <select
+                  id="user-role"
+                  value={form.role}
+                  onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
+                  className={`${selectClass} w-full`}
+                >
+                  <option value={ROLES.VIEWER}>Viewer</option>
+                  <option value={ROLES.PIC}>PIC Unit</option>
+                  <option value={ROLES.ADMIN}>Admin</option>
+                </select>
+              </div>
+              <div className="flex items-end">
+                <Button type="submit" className="w-full">Simpan akun</Button>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -201,7 +217,7 @@ export function UsersPage() {
           <div>
             <h2 className="text-[15.5px] font-bold text-ink">Ringkasan Akun</h2>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
             <SearchBar
               id="users-search"
               value={search}
@@ -213,7 +229,7 @@ export function UsersPage() {
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
               aria-label="Filter peran pengguna"
-              className={selectClass}
+              className={`${selectClass} w-full sm:w-auto`}
             >
               <option value="">Semua peran</option>
               <option value={ROLES.ADMIN}>Admin</option>
@@ -231,7 +247,7 @@ export function UsersPage() {
                 <th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3">Peran</th>
                 <th className="px-4 py-3">Status</th>
-                <th className="px-6 py-3 text-right">Aksi</th>
+                <th className="w-28 px-6 py-3 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line-subtle">
@@ -254,7 +270,7 @@ export function UsersPage() {
                     <span
                       className={`inline-flex items-center gap-1.5 text-[13px] font-medium ${
                         item.is_active
-                          ? 'text-teal-700 dark:text-[#c4b5fd]'
+                          ? 'text-brand-700 dark:text-brand-300'
                           : 'text-ink-muted'
                       }`}
                     >
@@ -267,22 +283,26 @@ export function UsersPage() {
                     </span>
                   </td>
                   <td className="px-6 py-3.5">
-                    <div className="flex items-center justify-end gap-1">
+                    <div className="flex items-center justify-center gap-1">
                       <button
                         type="button"
                         onClick={() => toggleActive(item.id)}
                         title={item.is_active ? 'Nonaktifkan akun' : 'Aktifkan akun'}
                         aria-label={item.is_active ? `Nonaktifkan ${item.name}` : `Aktifkan ${item.name}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-teal-600 dark:hover:text-[#a78bfa]"
+                        className={`touch-target inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
+                          item.is_active
+                            ? 'hover:bg-surface-muted hover:text-brand-600 dark:hover:text-brand-400'
+                            : 'hover:bg-risk-low-bg hover:text-risk-low-ink'
+                        }`}
                       >
-                        <Icon name="Clock" size={16} />
+                        <Icon name={item.is_active ? 'UserX' : 'UserCheck'} size={16} />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id, item.name)}
                         title="Hapus akun"
                         aria-label={`Hapus ${item.name}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-risk-critical-bg hover:text-risk-critical-ink"
+                        className="touch-target inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-risk-critical-bg hover:text-risk-critical-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-risk-critical/40"
                       >
                         <Icon name="Trash2" size={16} />
                       </button>

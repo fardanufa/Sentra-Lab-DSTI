@@ -4,14 +4,14 @@ import { MOCK_UNITS } from '../../services/mockModuleData';
 import { createAsset, deleteAsset, getAssetDetail, listAssets } from '../../services/moduleServices';
 import { DATA_ORIGINS, ROLES } from '../../utils/constants';
 import { formatDateTime } from '../../utils/format';
-import { Button, Card, CardContent, DataOriginBadge, Icon, Input, Spinner, StatusDot } from '../atoms';
-import { PageHeader, SearchBar } from '../molecules';
+import { Button, Card, CardContent, Icon, Spinner, StatusDot } from '../atoms';
+import { FormField, PageHeader, Pagination, SearchBar } from '../molecules';
 
 const CRITICALITY_META = {
   sangat_tinggi: { label: 'Sangat tinggi', tone: 'red' },
-  tinggi: { label: 'Tinggi', tone: 'amber' },
-  sedang: { label: 'Sedang', tone: 'blue' },
-  rendah: { label: 'Rendah', tone: 'teal' },
+  tinggi: { label: 'Tinggi', tone: 'orange' },
+  sedang: { label: 'Sedang', tone: 'yellow' },
+  rendah: { label: 'Rendah', tone: 'green' },
 };
 
 const EMPTY_FORM = { name: '', hostname: '', ip: '', unit_id: '1', criticality: 'sedang' };
@@ -103,7 +103,7 @@ export function AssetsPage() {
   }
 
   const selectClass =
-    'h-10 rounded-lg border border-line bg-surface-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20';
+    'h-10 rounded-lg border border-line bg-surface-card pl-3 pr-8 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20';
 
   return (
     <div className="space-y-6">
@@ -112,7 +112,6 @@ export function AssetsPage() {
         description="Registri aset web laboratorium, kepemilikan unit, dan tingkat kritikalitas layanan."
         actions={
           <>
-            <DataOriginBadge origin={DATA_ORIGINS.SYNTHETIC} />
             {isAdmin && (
               <Button size="sm" onClick={() => setShowForm((v) => !v)}>
                 <Icon name={showForm ? 'X' : 'Plus'} size={15} />
@@ -133,9 +132,9 @@ export function AssetsPage() {
             type="button"
             onClick={() => setFeedback('')}
             aria-label="Tutup pemberitahuan"
-            className="opacity-70 transition-opacity hover:opacity-100"
+            className="touch-target inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-risk-low-ink transition-colors hover:bg-risk-low-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
-            <Icon name="X" size={15} />
+            <Icon name="X" size={16} />
           </button>
         </div>
       )}
@@ -148,46 +147,62 @@ export function AssetsPage() {
               Data baru hanya disimpan pada sesi simulasi frontend hingga endpoint tulis aktif.
             </p>
             <form onSubmit={handleCreate} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <Input
-                placeholder="Nama aset"
+              <FormField
+                id="asset-name"
+                label="Nama aset"
+                placeholder="Portal Akademik"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 required
               />
-              <Input
-                placeholder="Hostname (contoh: lab.test)"
+              <FormField
+                id="asset-hostname"
+                label="Hostname"
+                placeholder="lab.test"
                 value={form.hostname}
                 onChange={(e) => setForm((f) => ({ ...f, hostname: e.target.value }))}
                 required
               />
-              <Input
-                placeholder="Alamat IP (opsional)"
+              <FormField
+                id="asset-ip"
+                label="Alamat IP"
+                placeholder="192.168.56.60"
                 value={form.ip}
                 onChange={(e) => setForm((f) => ({ ...f, ip: e.target.value }))}
               />
-              <select
-                value={form.unit_id}
-                onChange={(e) => setForm((f) => ({ ...f, unit_id: e.target.value }))}
-                className={selectClass}
-                aria-label="Pilih unit"
-              >
-                {MOCK_UNITS.map((u) => (
-                  <option key={u.id} value={u.id}>{u.name}</option>
-                ))}
-              </select>
-              <div className="flex gap-2">
+              <div className="space-y-1.5">
+                <label htmlFor="asset-unit" className="block text-[13px] font-medium leading-none text-ink">
+                  Unit pemilik
+                </label>
                 <select
-                  value={form.criticality}
-                  onChange={(e) => setForm((f) => ({ ...f, criticality: e.target.value }))}
-                  className={`${selectClass} flex-1`}
-                  aria-label="Pilih kritikalitas"
+                  id="asset-unit"
+                  value={form.unit_id}
+                  onChange={(e) => setForm((f) => ({ ...f, unit_id: e.target.value }))}
+                  className={`${selectClass} w-full`}
                 >
-                  <option value="rendah">Rendah</option>
-                  <option value="sedang">Sedang</option>
-                  <option value="tinggi">Tinggi</option>
-                  <option value="sangat_tinggi">Sangat tinggi</option>
+                  {MOCK_UNITS.map((u) => (
+                    <option key={u.id} value={u.id}>{u.name}</option>
+                  ))}
                 </select>
-                <Button type="submit" size="md">Simpan</Button>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="asset-criticality" className="block text-[13px] font-medium leading-none text-ink">
+                  Kritikalitas
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    id="asset-criticality"
+                    value={form.criticality}
+                    onChange={(e) => setForm((f) => ({ ...f, criticality: e.target.value }))}
+                    className={`${selectClass} min-w-0 flex-1`}
+                  >
+                    <option value="rendah">Rendah</option>
+                    <option value="sedang">Sedang</option>
+                    <option value="tinggi">Tinggi</option>
+                    <option value="sangat_tinggi">Sangat tinggi</option>
+                  </select>
+                  <Button type="submit" size="md">Simpan</Button>
+                </div>
               </div>
             </form>
           </CardContent>
@@ -204,12 +219,12 @@ export function AssetsPage() {
               placeholder="Cari kode, nama, atau hostname"
               className="w-full lg:w-72"
             />
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
               {isAdmin && (
                 <select
                   value={unitFilter}
                   onChange={(e) => { setUnitFilter(e.target.value); setPage(1); }}
-                  className={selectClass}
+                  className={`${selectClass} w-full sm:w-auto`}
                   aria-label="Filter unit"
                 >
                   <option value="">Semua unit</option>
@@ -221,7 +236,7 @@ export function AssetsPage() {
               <select
                 value={critFilter}
                 onChange={(e) => { setCritFilter(e.target.value); setPage(1); }}
-                className={selectClass}
+                className={`${selectClass} w-full sm:w-auto`}
                 aria-label="Filter kritikalitas"
               >
                 <option value="">Semua kritikalitas</option>
@@ -267,7 +282,7 @@ export function AssetsPage() {
                       >
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-teal-600 dark:text-[#a78bfa]">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-brand-600 dark:text-brand-400">
                               <Icon name="Globe" size={16} strokeWidth={1.8} />
                             </span>
                             <div className="min-w-0">
@@ -297,7 +312,7 @@ export function AssetsPage() {
                                 type="button"
                                 onClick={() => handleDelete(asset.id)}
                                 aria-label={`Hapus ${asset.name}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-risk-critical-bg hover:text-risk-critical-ink"
+                                className="touch-target inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-risk-critical-bg hover:text-risk-critical-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-risk-critical/40"
                               >
                                 <Icon name="Trash2" size={15} />
                               </button>
@@ -312,31 +327,15 @@ export function AssetsPage() {
             </div>
           )}
 
-          <div className="flex items-center justify-between border-t border-line-subtle px-5 py-3 text-[12.5px] text-ink-muted">
+          <div className="flex flex-col gap-2 border-t border-line-subtle px-5 py-3 text-[12.5px] text-ink-muted sm:flex-row sm:items-center sm:justify-between">
             <span className="tabular-nums">
               Menampilkan {assets.length} dari {pagination.total} aset
             </span>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                <Icon name="ChevronLeft" size={14} />
-              </Button>
-              <span className="tabular-nums px-1 font-semibold text-ink">
-                {page} / {Math.max(1, pagination.totalPages || 1)}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page >= (pagination.totalPages || 1)}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                <Icon name="ChevronRight" size={14} />
-              </Button>
-            </div>
+            <Pagination
+              page={page}
+              totalPages={Math.max(1, pagination.totalPages || 1)}
+              onPageChange={setPage}
+            />
           </div>
         </Card>
 
@@ -353,7 +352,7 @@ export function AssetsPage() {
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="Tutup detail aset"
-                  className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink"
+                  className="touch-target inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                 >
                   <Icon name="X" size={16} />
                 </button>
@@ -380,7 +379,7 @@ export function AssetsPage() {
                 </div>
                 <div className="col-span-2">
                   <dt className="text-ink-muted">Endpoint monitoring</dt>
-                  <dd className="mt-0.5 break-all font-semibold text-teal-600 dark:text-[#a78bfa]">
+                  <dd className="mt-0.5 break-all font-semibold text-brand-600 dark:text-brand-400">
                     {selected.endpoint}
                   </dd>
                 </div>
