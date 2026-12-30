@@ -698,6 +698,83 @@
   }
 }
 
+/* Theme Bomb / Shockwave View Transition */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+.theme-shockwave {
+  position: fixed;
+  z-index: 10000;
+  border-radius: 9999px;
+  border-style: solid;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.theme-shockwave--dark {
+  border-color: #a78bfa;
+  box-shadow: 0 0 28px rgba(139, 124, 246, 0.72), inset 0 0 24px rgba(167, 139, 250, 0.38);
+}
+
+.theme-shockwave--light {
+  border-color: #ffffff;
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.85), inset 0 0 22px rgba(107, 92, 231, 0.25);
+}
+
+.theme-blast-flash {
+  position: fixed;
+  z-index: 10001;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.theme-blast-flash--dark {
+  background: radial-gradient(circle, rgba(224, 231, 255, 0.92) 0%, rgba(139, 124, 246, 0.52) 45%, transparent 72%);
+}
+
+.theme-blast-flash--light {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(250, 204, 21, 0.52) 45%, transparent 72%);
+}
+
+@keyframes sentra-theme-icon-pop {
+  0% {
+    transform: scale(0.55) rotate(-55deg);
+    opacity: 0.4;
+  }
+  58% {
+    transform: scale(1.2) rotate(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-theme-icon {
+  animation: sentra-theme-icon-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-enter,
   .animate-bar-x,
@@ -706,7 +783,8 @@
   .animate-enchant-fall,
   .animate-radar-blip,
   .animate-radar-ping,
-  .animate-radar-label {
+  .animate-radar-label,
+  .animate-theme-icon {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

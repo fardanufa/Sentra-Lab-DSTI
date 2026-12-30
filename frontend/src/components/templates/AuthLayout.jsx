@@ -1,18 +1,67 @@
+import { useEffect, useRef } from 'react';
 import { useTheme } from '../../hooks/useTheme';
 import { APP_NAME } from '../../utils/constants';
 import { BrandMark, Icon } from '../atoms';
 import { AuthRadarCanvas } from './AuthRadarCanvas';
 
+const LIGHT_AUTH_BG =
+  'radial-gradient(ellipse 65% 50% at 50% 35%, rgba(235, 232, 250, 0.96) 0%, rgba(218, 214, 242, 0.98) 55%, rgba(198, 192, 230, 1) 100%), #ebe8fa';
+const DARK_AUTH_BG =
+  'radial-gradient(ellipse 60% 44% at 50% 34%, rgba(30, 24, 58, 0.28) 0%, rgba(4, 4, 6, 0.98) 58%, #000000 100%), #000000';
+
 export function AuthLayout({ children }) {
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, toggleTheme, registerLiveBlastHandler } = useTheme();
+  const blastRef = useRef({
+    active: false,
+    x: 0,
+    y: 0,
+    maxRadius: 0,
+    duration: 580,
+    startTime: 0,
+    toDark: false,
+  });
+  const bgBaseRef = useRef(null);
+  const bgOverlayRef = useRef(null);
+
+  useEffect(() => {
+    if (!registerLiveBlastHandler) return undefined;
+    return registerLiveBlastHandler(({ x, y, maxRadius, duration, toDark }) => {
+      blastRef.current = {
+        active: true,
+        x,
+        y,
+        maxRadius,
+        duration,
+        startTime: performance.now(),
+        toDark,
+      };
+      // Show old background behind expanding circle overlay synced in canvas rAF
+      if (bgBaseRef.current) {
+        bgBaseRef.current.style.background = toDark ? LIGHT_AUTH_BG : DARK_AUTH_BG;
+      }
+      if (bgOverlayRef.current) {
+        bgOverlayRef.current.style.background = toDark ? DARK_AUTH_BG : LIGHT_AUTH_BG;
+        bgOverlayRef.current.style.clipPath = `circle(0px at ${x}px ${y}px)`;
+        bgOverlayRef.current.style.opacity = '1';
+      }
+    });
+  }, [registerLiveBlastHandler]);
 
   return (
     <div
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-4 py-10 text-ink transition-colors duration-200 sm:px-6"
+      ref={bgBaseRef}
+      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-4 py-10 text-ink sm:px-6"
       style={{ background: 'var(--auth-bg)' }}
     >
+      {/* Expanding live background layer synchronized to the radar blast circle */}
+      <div
+        ref={bgOverlayRef}
+        className="pointer-events-none fixed inset-0 opacity-0 will-change-[clip-path]"
+        aria-hidden="true"
+      />
+
       {/* Interactive perspective radar water pool + randomized falling code + impact ripples */}
-      <AuthRadarCanvas isDark={isDark} />
+      <AuthRadarCanvas isDark={isDark} blastRef={blastRef} bgBaseRef={bgBaseRef} bgOverlayRef={bgOverlayRef} />
 
       {/* Soft ambient horizon shimmer behind the radar rim */}
       <div
@@ -28,9 +77,11 @@ export function AuthLayout({ children }) {
           onClick={toggleTheme}
           aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
           title={isDark ? 'Mode terang' : 'Mode gelap'}
-          className="touch-target inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface-card/80 text-ink-secondary backdrop-blur-md transition-colors hover:border-brand-500/45 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:border-white/12 dark:bg-white/6 dark:text-ink-secondary dark:hover:border-brand-400/50 dark:hover:bg-white/12 dark:hover:text-white"
+          className="touch-target inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface-card/80 text-ink-secondary backdrop-blur-md transition-all hover:border-brand-500/45 hover:bg-brand-50 hover:text-brand-700 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:border-white/12 dark:bg-white/6 dark:text-ink-secondary dark:hover:border-brand-400/50 dark:hover:bg-white/12 dark:hover:text-white"
         >
-          <Icon name={isDark ? 'Sun' : 'Moon'} size={17} strokeWidth={1.85} />
+          <span key={isDark ? 'sun' : 'moon'} className="animate-theme-icon inline-flex">
+            <Icon name={isDark ? 'Sun' : 'Moon'} size={17} strokeWidth={1.85} />
+          </span>
         </button>
       </div>
 

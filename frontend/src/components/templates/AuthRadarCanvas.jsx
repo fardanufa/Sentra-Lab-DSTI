@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const GLYPHS = '0123456789ABCDEF<>/#$%ΔΣ◈';
 const SWEEP_PERIOD_S = 7.5;
@@ -24,47 +24,56 @@ const THREAT_SIGNATURES = [
   { tag: 'RCE Attempt · upload', tone: 'critical' },
 ];
 
+function randomizeSharkPosition(shark) {
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  shark.angle = rand(0, Math.PI * 2);
+  shark.radiusFactor = rand(0.38, 0.86);
+  shark.angularSpeed = dir * rand(0.095, 0.185);
+  shark.scale = rand(0.84, 1.12);
+  shark.phase = rand(0, Math.PI * 2);
+  shark.sigIdx = Math.floor(Math.random() * THREAT_SIGNATURES.length);
+}
+
 function createSharks() {
-  return [
-    {
-      angle: 2.35,
-      radiusFactor: 0.72,
-      angularSpeed: 0.16,
-      scale: 1.05,
+  return Array.from({ length: 3 }, () => {
+    const shark = {
+      angle: 0,
+      radiusFactor: 0.6,
+      angularSpeed: 0.14,
+      scale: 1,
       wakeTimer: 0,
-      phase: 0.0,
+      phase: 0,
       sigIdx: 0,
       detectLife: 0,
       wasDetected: false,
-    },
-    {
-      angle: 5.55,
-      radiusFactor: 0.56,
-      angularSpeed: -0.135,
-      scale: 0.88,
-      wakeTimer: 0,
-      phase: 2.1,
-      sigIdx: 3,
-      detectLife: 0,
-      wasDetected: false,
-    },
-    {
-      angle: 0.82,
-      radiusFactor: 0.84,
-      angularSpeed: 0.115,
-      scale: 0.94,
-      wakeTimer: 0,
-      phase: 4.3,
-      sigIdx: 6,
-      detectLife: 0,
-      wasDetected: false,
-    },
-  ];
+      wasVisible: false,
+      cooldown: rand(0.5, 4.5),
+    };
+    randomizeSharkPosition(shark);
+    return shark;
+  });
 }
 
-function readRgb(styles, name, fallback) {
-  const val = styles.getPropertyValue(name).trim();
-  return val || fallback;
+const LIGHT_PALETTE = {
+  ring: '71, 56, 196',
+  glow: '91, 75, 213',
+  head: '59, 42, 168',
+  tail: '91, 75, 213',
+  ripple: '71, 56, 196',
+  splash: '88, 72, 214',
+};
+
+const DARK_PALETTE = {
+  ring: '167, 139, 250',
+  glow: '124, 110, 240',
+  head: '237, 233, 254',
+  tail: '139, 124, 246',
+  ripple: '196, 181, 253',
+  splash: '224, 231, 255',
+};
+
+function easeOutBlast(t) {
+  return 1 - (1 - t) ** 3.4;
 }
 
 function rand(min, max) {
@@ -127,24 +136,22 @@ function createStream(width, poolCenterY, poolRx, poolRy, initial = false) {
   };
 }
 
-export function AuthRadarCanvas({ isDark }) {
+export function AuthRadarCanvas({ isDark, blastRef, bgBaseRef, bgOverlayRef }) {
   const canvasRef = useRef(null);
+  const isDarkRef = useRef(isDark);
+  const redrawRef = useRef(null);
+
+  // Update palette synchronously when theme changes without resetting the radar loop
+  useLayoutEffect(() => {
+    isDarkRef.current = isDark;
+    redrawRef.current?.();
+  }, [isDark]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
-
-    const styles = getComputedStyle(document.documentElement);
-    const palette = {
-      ring: readRgb(styles, '--auth-radar-ring-rgb', isDark ? '167, 139, 250' : '91, 75, 213'),
-      glow: readRgb(styles, '--auth-radar-glow-rgb', isDark ? '124, 110, 240' : '124, 110, 240'),
-      head: readRgb(styles, '--auth-rain-head-rgb', isDark ? '237, 233, 254' : '71, 56, 196'),
-      tail: readRgb(styles, '--auth-rain-tail-rgb', isDark ? '139, 124, 246' : '124, 110, 240'),
-      ripple: readRgb(styles, '--auth-ripple-rgb', isDark ? '196, 181, 253' : '91, 75, 213'),
-      splash: readRgb(styles, '--auth-splash-rgb', isDark ? '224, 231, 255' : '107, 92, 231'),
-    };
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -230,7 +237,7 @@ export function AuthRadarCanvas({ isDark }) {
       }
     }
 
-    function drawRadarPool() {
+    function drawRadarPool(dark, palette) {
       ctx.save();
 
       // Ambient water pool fill glow
@@ -238,8 +245,8 @@ export function AuthRadarCanvas({ isDark }) {
       ctx.translate(poolCenterX, poolCenterY);
       ctx.scale(1, ELLIPSE_RATIO);
       const poolGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, poolRx * 1.05);
-      poolGrad.addColorStop(0, `rgba(${palette.glow}, ${isDark ? 0.26 : 0.18})`);
-      poolGrad.addColorStop(0.55, `rgba(${palette.glow}, ${isDark ? 0.11 : 0.08})`);
+      poolGrad.addColorStop(0, `rgba(${palette.glow}, ${dark ? 0.26 : 0.18})`);
+      poolGrad.addColorStop(0.55, `rgba(${palette.glow}, ${dark ? 0.11 : 0.08})`);
       poolGrad.addColorStop(1, `rgba(${palette.glow}, 0)`);
       ctx.fillStyle = poolGrad;
       ctx.beginPath();
@@ -253,7 +260,7 @@ export function AuthRadarCanvas({ isDark }) {
         const t = i / steps;
         const a0 = sweepAngle - sweepArc * (1 - t);
         const a1 = sweepAngle - sweepArc * (1 - (i + 1) / steps);
-        const alpha = (isDark ? 0.2 : 0.14) * t * t;
+        const alpha = (dark ? 0.2 : 0.14) * t * t;
         ctx.fillStyle = `rgba(${palette.ring}, ${alpha.toFixed(4)})`;
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -263,7 +270,7 @@ export function AuthRadarCanvas({ isDark }) {
       }
 
       // Leading edge crisp radar beam line
-      ctx.strokeStyle = `rgba(${palette.head}, ${isDark ? 0.55 : 0.42})`;
+      ctx.strokeStyle = `rgba(${palette.head}, ${dark ? 0.55 : 0.42})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -272,11 +279,11 @@ export function AuthRadarCanvas({ isDark }) {
 
       // Concentric radar rings
       const rings = [
-        { f: 1.0, alpha: isDark ? 0.44 : 0.34, dash: [] },
-        { f: 0.78, alpha: isDark ? 0.28 : 0.22, dash: [6, 8] },
-        { f: 0.56, alpha: isDark ? 0.32 : 0.25, dash: [] },
-        { f: 0.35, alpha: isDark ? 0.24 : 0.18, dash: [4, 7] },
-        { f: 0.16, alpha: isDark ? 0.3 : 0.22, dash: [] },
+        { f: 1.0, alpha: dark ? 0.44 : 0.34, dash: [] },
+        { f: 0.78, alpha: dark ? 0.28 : 0.22, dash: [6, 8] },
+        { f: 0.56, alpha: dark ? 0.32 : 0.25, dash: [] },
+        { f: 0.35, alpha: dark ? 0.24 : 0.18, dash: [4, 7] },
+        { f: 0.16, alpha: dark ? 0.3 : 0.22, dash: [] },
       ];
       for (const ring of rings) {
         ctx.save();
@@ -290,7 +297,7 @@ export function AuthRadarCanvas({ isDark }) {
       }
 
       // Subtle radar crosshairs (4 radial axes)
-      ctx.strokeStyle = `rgba(${palette.ring}, ${isDark ? 0.16 : 0.12})`;
+      ctx.strokeStyle = `rgba(${palette.ring}, ${dark ? 0.16 : 0.12})`;
       ctx.lineWidth = 1.1;
       for (let i = 0; i < 4; i += 1) {
         const ang = (i * Math.PI) / 4;
@@ -305,7 +312,7 @@ export function AuthRadarCanvas({ isDark }) {
         const rad = (deg * Math.PI) / 180;
         const major = deg % 45 === 0;
         const inner = poolRx * (major ? 0.94 : 0.97);
-        ctx.strokeStyle = `rgba(${palette.ring}, ${major ? (isDark ? 0.55 : 0.42) : (isDark ? 0.24 : 0.18)})`;
+        ctx.strokeStyle = `rgba(${palette.ring}, ${major ? (dark ? 0.55 : 0.42) : (dark ? 0.24 : 0.18)})`;
         ctx.lineWidth = major ? 1.6 : 1;
         ctx.beginPath();
         ctx.moveTo(Math.cos(rad) * inner, Math.sin(rad) * inner);
@@ -324,7 +331,7 @@ export function AuthRadarCanvas({ isDark }) {
         const glowAmt = Math.max(0.18, Math.exp(-diff * 1.45));
 
         const lampGrad = ctx.createRadialGradient(bx, by, 0, bx, by, 16 + glowAmt * 18);
-        lampGrad.addColorStop(0, `rgba(${palette.splash}, ${(isDark ? 0.65 : 0.45) * glowAmt})`);
+        lampGrad.addColorStop(0, `rgba(${palette.splash}, ${(dark ? 0.65 : 0.45) * glowAmt})`);
         lampGrad.addColorStop(1, `rgba(${palette.glow}, 0)`);
         ctx.fillStyle = lampGrad;
         ctx.beginPath();
@@ -340,15 +347,15 @@ export function AuthRadarCanvas({ isDark }) {
       ctx.restore();
     }
 
-    function drawSharkBodyShadow(bx, by, heading, s, swimSway, visibility) {
+    function drawSharkBodyShadow(bx, by, heading, s, swimSway, visibility, dark, palette) {
       ctx.save();
       ctx.translate(bx, by + 3 * s);
       ctx.rotate(heading);
       ctx.scale(1, 0.56);
 
       // Soft translucent underwater silhouette shadow beneath the water pool
-      const shadowRgb = isDark ? '139, 124, 246' : '46, 34, 120';
-      const coreAlpha = (isDark ? 0.36 : 0.26) * visibility;
+      const shadowRgb = dark ? '139, 124, 246' : '46, 34, 120';
+      const coreAlpha = (dark ? 0.36 : 0.26) * visibility;
       const bodyGrad = ctx.createRadialGradient(8 * s, 0, 2 * s, -6 * s, 0, 48 * s);
       bodyGrad.addColorStop(0, `rgba(${shadowRgb}, ${coreAlpha.toFixed(4)})`);
       bodyGrad.addColorStop(0.58, `rgba(${shadowRgb}, ${(coreAlpha * 0.62).toFixed(4)})`);
@@ -390,21 +397,21 @@ export function AuthRadarCanvas({ isDark }) {
       ctx.restore();
     }
 
-    function drawThreatCallout(bx, by, finH, s, signature, tagAlpha) {
+    function drawThreatCallout(bx, by, finH, s, signature, tagAlpha, dark, palette) {
       if (tagAlpha <= 0.03) return;
       const isRight = bx >= poolCenterX;
       const label = signature.tag;
 
       const dotColor =
         signature.tone === 'critical'
-          ? isDark
+          ? dark
             ? 'rgba(248, 113, 113, 1)'
             : 'rgba(220, 38, 38, 1)'
           : signature.tone === 'high'
-            ? isDark
+            ? dark
               ? 'rgba(251, 146, 60, 1)'
               : 'rgba(234, 88, 12, 1)'
-            : isDark
+            : dark
               ? 'rgba(250, 204, 21, 1)'
               : 'rgba(180, 120, 6, 1)';
 
@@ -440,7 +447,7 @@ export function AuthRadarCanvas({ isDark }) {
       const anchorX = isRight ? pillX : pillX + pillW;
 
       // Crisp angled leader line from fin tip to callout pill
-      ctx.strokeStyle = isDark ? `rgba(${palette.ripple}, 0.72)` : `rgba(${palette.head}, 0.65)`;
+      ctx.strokeStyle = dark ? `rgba(${palette.ripple}, 0.72)` : `rgba(${palette.head}, 0.65)`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(bx + (isRight ? 3 : -3) * s, by - finH + 3 * s);
@@ -456,8 +463,8 @@ export function AuthRadarCanvas({ isDark }) {
 
       // Rounded callout pill
       const r = 6;
-      ctx.fillStyle = isDark ? 'rgba(9, 9, 11, 0.92)' : 'rgba(248, 248, 253, 0.94)';
-      ctx.strokeStyle = isDark ? 'rgba(167, 139, 250, 0.42)' : 'rgba(91, 75, 213, 0.34)';
+      ctx.fillStyle = dark ? 'rgba(9, 9, 11, 0.92)' : 'rgba(248, 248, 253, 0.94)';
+      ctx.strokeStyle = dark ? 'rgba(167, 139, 250, 0.42)' : 'rgba(91, 75, 213, 0.34)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(pillX + r, pillY);
@@ -480,7 +487,7 @@ export function AuthRadarCanvas({ isDark }) {
       ctx.fill();
 
       // Monospace attacker/threat label
-      ctx.fillStyle = isDark ? '#f3f1ff' : '#1e1838';
+      ctx.fillStyle = dark ? '#f3f1ff' : '#1e1838';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, pillX + padX + dotW, pillY + pillH * 0.5 + 0.5);
@@ -488,7 +495,7 @@ export function AuthRadarCanvas({ isDark }) {
       ctx.restore();
     }
 
-    function drawSharks() {
+    function drawSharks(dark, palette) {
       for (const shark of sharks) {
         const life = shark.detectLife;
         // Completely hidden until radar sweep detects the shark
@@ -519,14 +526,14 @@ export function AuthRadarCanvas({ isDark }) {
         ctx.save();
 
         // 1. Underwater shark body shadow silhouette beneath the water
-        drawSharkBodyShadow(bx, by, heading, s, swimSway, detectAmt);
+        drawSharkBodyShadow(bx, by, heading, s, swimSway, detectAmt, dark, palette);
 
         // 2. Elliptical water surface contact glow & sonar lock ring when detected
-        const ringAlpha = (isDark ? 0.68 : 0.52) * detectAmt;
+        const ringAlpha = (dark ? 0.68 : 0.52) * detectAmt;
         const glowRadius = 24 * s + detectAmt * 24 * s;
         const contactGlow = ctx.createRadialGradient(bx, by, 1, bx, by, glowRadius);
-        contactGlow.addColorStop(0, `rgba(${palette.splash}, ${(isDark ? 0.48 : 0.3) * detectAmt})`);
-        contactGlow.addColorStop(0.55, `rgba(${palette.glow}, ${(isDark ? 0.18 : 0.12) * detectAmt})`);
+        contactGlow.addColorStop(0, `rgba(${palette.splash}, ${(dark ? 0.48 : 0.3) * detectAmt})`);
+        contactGlow.addColorStop(0.55, `rgba(${palette.glow}, ${(dark ? 0.18 : 0.12) * detectAmt})`);
         contactGlow.addColorStop(1, `rgba(${palette.glow}, 0)`);
         ctx.fillStyle = contactGlow;
         ctx.beginPath();
@@ -547,7 +554,7 @@ export function AuthRadarCanvas({ isDark }) {
         const wakeLen = 44 * s;
         const wakeSpread = 12 * s;
         const wakeGrad = ctx.createLinearGradient(0, 0, -wakeLen, 0);
-        wakeGrad.addColorStop(0, `rgba(${palette.ripple}, ${(isDark ? 0.58 : 0.45) * detectAmt})`);
+        wakeGrad.addColorStop(0, `rgba(${palette.ripple}, ${(dark ? 0.58 : 0.45) * detectAmt})`);
         wakeGrad.addColorStop(1, `rgba(${palette.ripple}, 0)`);
         ctx.strokeStyle = wakeGrad;
         ctx.lineWidth = 1.3;
@@ -566,12 +573,12 @@ export function AuthRadarCanvas({ isDark }) {
 
         const finW = 25 * s;
         const finGrad = ctx.createLinearGradient(0, -finH, 0, 2);
-        finGrad.addColorStop(0, `rgba(${palette.head}, ${(isDark ? 0.96 : 0.9) * detectAmt})`);
-        finGrad.addColorStop(0.55, `rgba(${palette.glow}, ${(isDark ? 0.78 : 0.72) * detectAmt})`);
-        finGrad.addColorStop(1, `rgba(${palette.ring}, ${(isDark ? 0.35 : 0.28) * detectAmt})`);
+        finGrad.addColorStop(0, `rgba(${palette.head}, ${(dark ? 0.96 : 0.9) * detectAmt})`);
+        finGrad.addColorStop(0.55, `rgba(${palette.glow}, ${(dark ? 0.78 : 0.72) * detectAmt})`);
+        finGrad.addColorStop(1, `rgba(${palette.ring}, ${(dark ? 0.35 : 0.28) * detectAmt})`);
 
         ctx.fillStyle = finGrad;
-        ctx.strokeStyle = `rgba(${palette.splash}, ${(isDark ? 0.92 : 0.72) * detectAmt})`;
+        ctx.strokeStyle = `rgba(${palette.splash}, ${(dark ? 0.92 : 0.72) * detectAmt})`;
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(-finW * 0.55, 0);
@@ -582,7 +589,7 @@ export function AuthRadarCanvas({ isDark }) {
         ctx.stroke();
 
         // Crisp waterline glint at the base of the fin
-        ctx.strokeStyle = `rgba(${palette.splash}, ${(isDark ? 0.78 : 0.58) * detectAmt})`;
+        ctx.strokeStyle = `rgba(${palette.splash}, ${(dark ? 0.78 : 0.58) * detectAmt})`;
         ctx.lineWidth = 1.35;
         ctx.beginPath();
         ctx.moveTo(-finW * 0.74, 0.5);
@@ -592,13 +599,13 @@ export function AuthRadarCanvas({ isDark }) {
 
         // 5. Cyber threat callout tag linked to the detected shark
         const signature = THREAT_SIGNATURES[shark.sigIdx % THREAT_SIGNATURES.length];
-        drawThreatCallout(bx, by, finH, s, signature, tagAlpha);
+        drawThreatCallout(bx, by, finH, s, signature, tagAlpha, dark, palette);
 
         ctx.restore();
       }
     }
 
-    function drawRipplesAndDroplets() {
+    function drawRipplesAndDroplets(dark, palette) {
       // Concentric elliptical water ripple echoes + soft impact lamp flash
       for (const r of ripples) {
         if (r.age < 0) continue;
@@ -606,11 +613,11 @@ export function AuthRadarCanvas({ isDark }) {
         const eased = 1 - (1 - p) ** 2.4;
         const rx = 4 + r.maxRx * eased;
         const ry = rx * (ELLIPSE_RATIO + 0.03);
-        const alpha = (1 - p) ** 1.6 * (isDark ? 0.72 : 0.56) * r.strength;
+        const alpha = (1 - p) ** 1.6 * (dark ? 0.72 : 0.56) * r.strength;
 
         // Impact lamp flash right at entry spot
         if (r.flash > 0 && p < 0.35) {
-          const flashAlpha = (1 - p / 0.35) * (isDark ? 0.78 : 0.55) * r.strength;
+          const flashAlpha = (1 - p / 0.35) * (dark ? 0.78 : 0.55) * r.strength;
           const flashRadius = 10 + p * 42;
           const g = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, flashRadius);
           g.addColorStop(0, `rgba(${palette.splash}, ${flashAlpha})`);
@@ -633,7 +640,7 @@ export function AuthRadarCanvas({ isDark }) {
       // Tiny upward light splash droplets
       for (const d of droplets) {
         const p = Math.min(1, d.age / d.duration);
-        const alpha = (1 - p) * (isDark ? 0.85 : 0.65);
+        const alpha = (1 - p) * (dark ? 0.85 : 0.65);
         ctx.fillStyle = `rgba(${palette.splash}, ${alpha.toFixed(4)})`;
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.radius * (1 - p * 0.4), 0, Math.PI * 2);
@@ -641,7 +648,7 @@ export function AuthRadarCanvas({ isDark }) {
       }
     }
 
-    function drawStreams() {
+    function drawStreams(dark, palette) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -659,7 +666,7 @@ export function AuthRadarCanvas({ isDark }) {
           // Soft bloom lamp halo around the leading falling glyph
           if (isHead && cy > 0) {
             const halo = ctx.createRadialGradient(s.x, cy, 0, s.x, cy, 12 + s.depth * 6);
-            halo.addColorStop(0, `rgba(${palette.splash}, ${(isDark ? 0.5 : 0.32) * s.alpha})`);
+            halo.addColorStop(0, `rgba(${palette.splash}, ${(dark ? 0.5 : 0.32) * s.alpha})`);
             halo.addColorStop(1, `rgba(${palette.glow}, 0)`);
             ctx.fillStyle = halo;
             ctx.beginPath();
@@ -673,6 +680,13 @@ export function AuthRadarCanvas({ isDark }) {
           ctx.fillText(s.chars[i], s.x, cy);
         }
       }
+    }
+
+    function drawScene(dark, palette) {
+      drawRadarPool(dark, palette);
+      drawRipplesAndDroplets(dark, palette);
+      drawSharks(dark, palette);
+      drawStreams(dark, palette);
     }
 
     function renderFrame(dt) {
@@ -713,6 +727,7 @@ export function AuthRadarCanvas({ isDark }) {
 
         for (const shark of sharks) {
           shark.angle = (shark.angle + shark.angularSpeed * dt + Math.PI * 2) % (Math.PI * 2);
+          if (shark.cooldown > 0) shark.cooldown = Math.max(0, shark.cooldown - dt);
 
           // Check angular proximity to the rotating radar sweep beam
           let diff = (sweepAngle - shark.angle) % (Math.PI * 2);
@@ -721,19 +736,23 @@ export function AuthRadarCanvas({ isDark }) {
 
           if (hitBeam && !shark.wasDetected) {
             shark.wasDetected = true;
-            shark.detectLife = 1.0;
-            shark.sigIdx = (shark.sigIdx + 1) % THREAT_SIGNATURES.length;
-            const sx = poolCenterX + Math.cos(shark.angle) * poolRx * shark.radiusFactor;
-            const sy = poolCenterY + Math.sin(shark.angle) * poolRy * shark.radiusFactor;
-            ripples.push({
-              x: sx,
-              y: sy,
-              age: 0,
-              duration: 1.85,
-              maxRx: 46 * shark.scale,
-              strength: 0.78,
-              flash: 0.65,
-            });
+            // Random chance per sweep so shark contacts feel unpredictable, not scripted
+            if (shark.cooldown <= 0 && shark.detectLife <= 0.05 && Math.random() < 0.42) {
+              shark.detectLife = 1.0;
+              shark.wasVisible = true;
+              shark.sigIdx = Math.floor(Math.random() * THREAT_SIGNATURES.length);
+              const sx = poolCenterX + Math.cos(shark.angle) * poolRx * shark.radiusFactor;
+              const sy = poolCenterY + Math.sin(shark.angle) * poolRy * shark.radiusFactor;
+              ripples.push({
+                x: sx,
+                y: sy,
+                age: 0,
+                duration: 1.85,
+                maxRx: 46 * shark.scale,
+                strength: 0.78,
+                flash: 0.65,
+              });
+            }
           } else if (!hitBeam && diff > 0.6) {
             shark.wasDetected = false;
           }
@@ -741,6 +760,11 @@ export function AuthRadarCanvas({ isDark }) {
           // Smooth fade-out after radar detection (~3.8s visible echo)
           if (shark.detectLife > 0) {
             shark.detectLife = Math.max(0, shark.detectLife - dt * 0.26);
+          } else if (shark.wasVisible) {
+            // Reposition shark randomly after each sighting fades away
+            shark.wasVisible = false;
+            shark.cooldown = rand(4.0, 9.5);
+            randomizeSharkPosition(shark);
           }
 
           // Emit wake ripples only while shark is revealed on radar
@@ -778,10 +802,49 @@ export function AuthRadarCanvas({ isDark }) {
         }
       }
 
-      drawRadarPool();
-      drawRipplesAndDroplets();
-      drawSharks();
-      drawStreams();
+      const blast = blastRef?.current;
+      if (blast?.active) {
+        const elapsed = performance.now() - blast.startTime;
+        const rawT = Math.min(1, Math.max(0, elapsed / blast.duration));
+
+        if (rawT >= 1) {
+          blast.active = false;
+          if (bgBaseRef?.current) {
+            bgBaseRef.current.style.background = 'var(--auth-bg)';
+          }
+          if (bgOverlayRef?.current) {
+            bgOverlayRef.current.style.opacity = '0';
+            bgOverlayRef.current.style.clipPath = '';
+          }
+          const curDark = isDarkRef.current;
+          drawScene(curDark, curDark ? DARK_PALETTE : LIGHT_PALETTE);
+          return;
+        }
+
+        const r = easeOutBlast(rawT) * blast.maxRadius;
+        if (bgOverlayRef?.current) {
+          bgOverlayRef.current.style.clipPath = `circle(${r.toFixed(1)}px at ${blast.x}px ${blast.y}px)`;
+        }
+
+        const newDark = blast.toDark;
+        const oldDark = !newDark;
+
+        // Pass 1: live old-theme scene outside the expanding shockwave
+        drawScene(oldDark, oldDark ? DARK_PALETTE : LIGHT_PALETTE);
+
+        // Pass 2: live new-theme scene clipped cleanly inside the shockwave (no alpha overlap)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(blast.x, blast.y, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.clearRect(0, 0, width, height);
+        drawScene(newDark, newDark ? DARK_PALETTE : LIGHT_PALETTE);
+        ctx.restore();
+        return;
+      }
+
+      const curDark = isDarkRef.current;
+      drawScene(curDark, curDark ? DARK_PALETTE : LIGHT_PALETTE);
     }
 
     function loop(now) {
@@ -801,6 +864,10 @@ export function AuthRadarCanvas({ isDark }) {
       }
     }
 
+    redrawRef.current = () => {
+      renderFrame(0);
+    };
+
     resize();
     renderFrame(0);
     if (!reducedMotion) {
@@ -811,11 +878,12 @@ export function AuthRadarCanvas({ isDark }) {
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
+      redrawRef.current = null;
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [isDark]);
+  }, [blastRef, bgBaseRef, bgOverlayRef]);
 
   return (
     <canvas

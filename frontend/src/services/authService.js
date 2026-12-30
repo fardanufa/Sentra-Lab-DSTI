@@ -31,10 +31,13 @@ export function clearSession() {
 export async function loginRequest({ email, password }) {
   if (USE_MOCK) {
     await delay(280);
-    const normalizedEmail = String(email || '').trim().toLowerCase();
-    const matched = MOCK_USERS.find((item) => item.email === normalizedEmail);
+    const normalized = String(email || '').trim().toLowerCase();
+    const matched = MOCK_USERS.find(
+      (item) =>
+        item.email === normalized || item.email.split('@')[0] === normalized
+    );
     if (!matched || password !== MOCK_DEMO_PASSWORD) {
-      throw new ApiError('Email atau kata sandi tidak sesuai.', 401);
+      throw new ApiError('Email/username atau kata sandi tidak sesuai.', 401);
     }
     return {
       token: `mock-jwt-${matched.role}-${Date.now()}`,

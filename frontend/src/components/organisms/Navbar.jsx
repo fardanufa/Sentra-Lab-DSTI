@@ -155,9 +155,11 @@ export function Navbar({
             onClick={toggleTheme}
             aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
             title={isDark ? 'Mode terang' : 'Mode gelap'}
-            className={`${iconButtonClass} inline-flex`}
+            className={`${iconButtonClass} inline-flex active:scale-90`}
           >
-            <Icon name={isDark ? 'Sun' : 'Moon'} size={15} strokeWidth={1.85} />
+            <span key={isDark ? 'sun' : 'moon'} className="animate-theme-icon inline-flex">
+              <Icon name={isDark ? 'Sun' : 'Moon'} size={15} strokeWidth={1.85} />
+            </span>
           </button>
 
           <div ref={notifRef} className="relative">
