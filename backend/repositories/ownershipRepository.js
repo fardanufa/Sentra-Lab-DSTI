@@ -46,6 +46,10 @@ function buildOwnershipFilters(filters) {
     params.push(filters.requester_id);
     clauses.push(`o.requester_id = $${params.length}`);
   }
+  if (filters.unit_id !== undefined) {
+    params.push(filters.unit_id);
+    clauses.push(`a.unit_id = $${params.length}`);
+  }
   if (filters.action) {
     params.push(filters.action);
     clauses.push(`o.action = $${params.length}`);
@@ -53,6 +57,14 @@ function buildOwnershipFilters(filters) {
   if (filters.status) {
     params.push(filters.status);
     clauses.push(`o.status = $${params.length}`);
+  }
+  if (filters.from) {
+    params.push(filters.from);
+    clauses.push(`o.created_at >= $${params.length}::timestamptz`);
+  }
+  if (filters.to) {
+    params.push(filters.to);
+    clauses.push(`o.created_at <= $${params.length}::timestamptz`);
   }
 
   return {

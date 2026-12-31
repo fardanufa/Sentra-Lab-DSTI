@@ -38,13 +38,17 @@ function validateAuditQuery(query = {}) {
     ? query.entity_id.trim().slice(0, 64)
     : undefined;
 
+  const search = typeof query.search === 'string' && query.search.trim()
+    ? query.search.trim().slice(0, 120)
+    : undefined;
+
   const from = parseIsoDate(query.from, 'from');
   const to = parseIsoDate(query.to, 'to');
   if (from && to && new Date(from) > new Date(to)) {
     throw new HttpError(400, 'Rentang waktu from tidak boleh melebihi to', 'VALIDATION_ERROR');
   }
 
-  return { page, limit, actor_id, action, entity, entity_id, from, to };
+  return { page, limit, actor_id, action, entity, entity_id, search, from, to };
 }
 
 module.exports = {

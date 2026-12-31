@@ -9,6 +9,8 @@ const vulnerabilityRoutes = require('./vulnerabilityRoutes');
 const riskRoutes = require('./riskRoutes');
 const ownershipRoutes = require('./ownershipRoutes');
 const dashboardRoutes = require('./dashboardRoutes');
+const unitRoutes = require('./unitRoutes');
+const userRoutes = require('./userRoutes');
 
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
 router.use('/auth', authRoutes);
@@ -21,5 +23,7 @@ router.use('/vulnerabilities', vulnerabilityRoutes);
 router.use('/risks', riskRoutes);
 router.use('/ownership-requests', ownershipRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/units', unitRoutes);
+router.use('/users', userRoutes);
 
 module.exports = router;

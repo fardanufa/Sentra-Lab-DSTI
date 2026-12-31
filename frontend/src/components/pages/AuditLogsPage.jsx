@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listAuditLogs } from '../../services/moduleServices';
 import { ROLE_LABELS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/format';
@@ -20,6 +20,9 @@ const ACTION_META = {
   'ownership_request.created': { label: 'Pengajuan dibuat', tone: 'blue' },
   'ownership_request.approved': { label: 'Pengajuan disetujui', tone: 'teal' },
   'ownership_request.rejected': { label: 'Pengajuan ditolak', tone: 'red' },
+  'user.created': { label: 'Pengguna dibuat', tone: 'teal' },
+  'user.updated': { label: 'Pengguna diperbarui', tone: 'blue' },
+  'user.registered': { label: 'Registrasi akun', tone: 'blue' },
 };
 
 export function AuditLogsPage() {
@@ -34,10 +37,19 @@ export function AuditLogsPage() {
   const [page, setPage] = useState(1);
   const [actionFilter, setActionFilter] = useState('');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const windowLabel = getTimeRangeLabel(windowHours);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const loadData = useCallback(
     async ({ silent = false } = {}) => {
@@ -53,6 +65,7 @@ export function AuditLogsPage() {
           page,
           limit: PAGE_LIMIT,
           action: actionFilter || undefined,
+          search: debouncedSearch || undefined,
           from,
           to,
         });
@@ -67,7 +80,7 @@ export function AuditLogsPage() {
         setRefreshing(false);
       }
     },
-    [page, actionFilter, windowHours]
+    [page, actionFilter, debouncedSearch, windowHours]
   );
 
   useEffect(() => {
@@ -92,17 +105,7 @@ export function AuditLogsPage() {
     };
   }, [autoRefresh, loadData]);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return logs;
-    return logs.filter(
-      (row) =>
-        row.actor_name?.toLowerCase().includes(q) ||
-        row.entity_id?.toLowerCase().includes(q) ||
-        row.detail?.summary?.toLowerCase().includes(q) ||
-        row.action?.toLowerCase().includes(q)
-    );
-  }, [logs, search]);
+  const filtered = logs;
 
   return (
     <div className="space-y-6">
@@ -171,6 +174,9 @@ export function AuditLogsPage() {
             <option value="ownership_request.created">Pengajuan dibuat</option>
             <option value="ownership_request.approved">Pengajuan disetujui</option>
             <option value="ownership_request.rejected">Pengajuan ditolak</option>
+            <option value="user.created">Pengguna dibuat</option>
+            <option value="user.updated">Pengguna diperbarui</option>
+            <option value="user.registered">Registrasi akun</option>
           </select>
         </div>
 

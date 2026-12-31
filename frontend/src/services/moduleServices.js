@@ -7,6 +7,7 @@ import {
   MOCK_NOTIFICATIONS,
   MOCK_OWNERSHIP_REQUESTS,
   MOCK_RISK_ITEMS,
+  MOCK_UNITS,
   MOCK_USERS_DIRECTORY,
   MOCK_VULNERABILITIES,
 } from './mockModuleData';
@@ -34,6 +35,7 @@ function summarizeAuditDetail(action, entityId, detail) {
   }
   if (detail?.name) return `${action}: ${detail.name}`;
   if (detail?.sim_code) return `${detail.sim_code}${detail.status ? ` → ${detail.status}` : ''}`;
+  if (detail?.email && action?.startsWith('user.')) return `${action}: ${detail.email}`;
   if (detail?.count !== undefined) return `Hitung ulang risiko (${detail.count} aset)`;
   return action || 'Aktivitas sistem';
 }
@@ -222,16 +224,22 @@ export async function listAuditLogs({
   action = '',
   entity = '',
   entity_id = '',
+  search = '',
   from = '',
   to = '',
 } = {}) {
   if (USE_MOCK) {
+    const q = search.trim().toLowerCase();
     const fromMs = from ? new Date(from).getTime() : null;
     const toMs = to ? new Date(to).getTime() : null;
     const rows = MOCK_AUDIT_LOGS.filter((row) => {
       if (action && row.action !== action) return false;
       if (entity && row.entity !== entity) return false;
       if (entity_id && row.entity_id !== entity_id) return false;
+      if (q) {
+        const hay = `${row.actor_name || ''} ${row.action || ''} ${row.entity_id || ''} ${row.detail?.summary || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       if (fromMs || toMs) {
         const ts = new Date(row.created_at).getTime();
         if (!Number.isNaN(ts)) {
@@ -248,7 +256,7 @@ export async function listAuditLogs({
     };
   }
   const res = await apiRequest(
-    `/audit-logs${toQueryString({ page, limit, action, entity, entity_id, from, to })}`
+    `/audit-logs${toQueryString({ page, limit, action, entity, entity_id, search, from, to })}`
   );
   return {
     data: (res.data || []).map(normalizeAuditLog),
@@ -431,12 +439,31 @@ export async function recalculateRisks() {
   return apiRequest('/risks/recalculate', { method: 'POST' });
 }
 
-export async function listOwnershipRequests({ page = 1, limit = 50, status = '', action = '', asset_id } = {}) {
+export async function listOwnershipRequests({
+  page = 1,
+  limit = 50,
+  status = '',
+  action = '',
+  asset_id,
+  unit_id,
+  from = '',
+  to = '',
+} = {}) {
   if (USE_MOCK) {
+    const fromMs = from ? new Date(from).getTime() : null;
+    const toMs = to ? new Date(to).getTime() : null;
     const rows = MOCK_OWNERSHIP_REQUESTS.filter((item) => {
       if (status && item.status !== status) return false;
       if (action && item.action !== action) return false;
       if (asset_id && item.asset_id !== asset_id) return false;
+      if (unit_id && item.asset_unit_id !== Number(unit_id) && item.unit_id !== Number(unit_id)) return false;
+      if (fromMs || toMs) {
+        const ts = new Date(item.created_at).getTime();
+        if (!Number.isNaN(ts)) {
+          if (fromMs && ts < fromMs) return false;
+          if (toMs && ts > toMs) return false;
+        }
+      }
       return true;
     });
     const start = (page - 1) * limit;
@@ -447,7 +474,7 @@ export async function listOwnershipRequests({ page = 1, limit = 50, status = '',
   }
 
   const res = await apiRequest(
-    `/ownership-requests${toQueryString({ page, limit, status, action, asset_id })}`
+    `/ownership-requests${toQueryString({ page, limit, status, action, asset_id, unit_id, from, to })}`
   );
   return {
     data: (res.data || []).map(normalizeOwnershipRequest),
@@ -500,6 +527,86 @@ export async function reviewOwnershipRequest(id, { status, review_note = null, r
     body: JSON.stringify({ status, review_note }),
   });
   return { data: res.data ? normalizeOwnershipRequest(res.data) : null };
+}
+
+export async function listUnits() {
+  if (USE_MOCK) {
+    return { data: MOCK_UNITS };
+  }
+  const res = await apiRequest('/units');
+  return { data: res.data || [] };
+}
+
+export async function listUsers({ page = 1, limit = 100, role = '', unit_id, is_active, search = '' } = {}) {
+  if (USE_MOCK) {
+    const q = search.trim().toLowerCase();
+    const rows = MOCK_USERS_DIRECTORY.filter((u) => {
+      if (role && u.role !== role) return false;
+      if (unit_id && Number(u.unit_id) !== Number(unit_id)) return false;
+      if (is_active !== undefined && u.is_active !== is_active) return false;
+      if (!q) return true;
+      return (
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.unit_name.toLowerCase().includes(q)
+      );
+    });
+    const start = (page - 1) * limit;
+    return {
+      data: rows.slice(start, start + limit),
+      pagination: normalizePagination({ page, limit, total: rows.length }),
+    };
+  }
+
+  const res = await apiRequest(
+    `/users${toQueryString({ page, limit, role, unit_id, is_active, search })}`
+  );
+  return {
+    data: res.data || [],
+    pagination: normalizePagination(res.pagination),
+  };
+}
+
+export async function createUser(payload) {
+  if (USE_MOCK) {
+    const unit = MOCK_UNITS.find((u) => u.id === Number(payload.unit_id)) || MOCK_UNITS[0];
+    return {
+      data: {
+        id: Date.now(),
+        name: payload.name,
+        email: payload.email,
+        role: payload.role,
+        unit_id: unit.id,
+        unit_code: unit.code,
+        unit_name: unit.name,
+        is_active: true,
+      },
+    };
+  }
+
+  const res = await apiRequest('/users', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: payload.name,
+      email: payload.email,
+      password: payload.password,
+      role: payload.role,
+      unit_id: Number(payload.unit_id),
+    }),
+  });
+  return { data: res.data || null };
+}
+
+export async function updateUser(id, updates) {
+  if (USE_MOCK) {
+    return { data: { id, ...updates } };
+  }
+
+  const res = await apiRequest(`/users/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(updates),
+  });
+  return { data: res.data || null };
 }
 
 export function getMockLogs() {

@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { MOCK_UNITS } from '../../services/mockModuleData';
-import { createAsset, deleteAsset, getAssetDetail, listAssets } from '../../services/moduleServices';
+import {
+  createAsset,
+  deleteAsset,
+  getAssetDetail,
+  listAssets,
+  listUnits,
+  updateAsset,
+} from '../../services/moduleServices';
 import { DATA_ORIGINS, ROLES } from '../../utils/constants';
 import { formatDateTime } from '../../utils/format';
 import { Button, Card, CardContent, Icon, Spinner, StatusDot } from '../atoms';
@@ -19,8 +25,10 @@ const EMPTY_FORM = { name: '', hostname: '', ip: '', unit_id: '1', criticality: 
 export function AssetsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === ROLES.ADMIN;
+  const canEdit = user?.role === ROLES.ADMIN || user?.role === ROLES.PIC;
 
   const [assets, setAssets] = useState([]);
+  const [units, setUnits] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 6, total: 0, totalPages: 1 });
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -31,9 +39,34 @@ export function AssetsPage() {
   const [actionError, setActionError] = useState('');
   const [selected, setSelected] = useState(null);
   const [detailHistory, setDetailHistory] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState(EMPTY_FORM);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [feedback, setFeedback] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    listUnits()
+      .then((res) => {
+        if (active && Array.isArray(res.data)) {
+          setUnits(res.data);
+          if (res.data.length > 0) {
+            setForm((prev) =>
+              res.data.some((u) => String(u.id) === String(prev.unit_id))
+                ? prev
+                : { ...prev, unit_id: String(res.data[0].id) }
+            );
+          }
+        }
+      })
+      .catch(() => {
+        // Ignore unit list fetch error cleanly
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -62,11 +95,49 @@ export function AssetsPage() {
 
   async function handleSelect(asset) {
     setSelected(asset);
+    setIsEditing(false);
+    setEditForm({
+      name: asset.name || '',
+      hostname: asset.hostname || '',
+      ip: asset.ip || '',
+      endpoint: asset.endpoint || '',
+      unit_id: String(asset.unit_id || ''),
+      criticality: asset.criticality || 'sedang',
+    });
     try {
       const detail = await getAssetDetail(asset.id);
+      if (detail.data) setSelected(detail.data);
       setDetailHistory(detail.history || []);
     } catch {
       setDetailHistory([]);
+    }
+  }
+
+  async function handleUpdate(e) {
+    e.preventDefault();
+    if (!selected) return;
+    setActionError('');
+    try {
+      const updates = {
+        name: editForm.name.trim(),
+        hostname: editForm.hostname.trim(),
+        ip: editForm.ip.trim() || null,
+        endpoint: editForm.endpoint.trim(),
+        criticality: editForm.criticality,
+      };
+      if (isAdmin && editForm.unit_id) {
+        updates.unit_id = Number(editForm.unit_id);
+      }
+      const res = await updateAsset(selected.id, updates);
+      const updated = res.data || { ...selected, ...updates };
+      setSelected(updated);
+      setAssets((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      setIsEditing(false);
+      setFeedback(`Aset ${updated.id} berhasil diperbarui.`);
+      const detail = await getAssetDetail(updated.id);
+      setDetailHistory(detail.history || []);
+    } catch (err) {
+      setActionError(err.message || 'Gagal memperbarui aset.');
     }
   }
 
@@ -75,25 +146,26 @@ export function AssetsPage() {
     if (!form.name.trim() || !form.hostname.trim()) return;
     setActionError('');
     try {
-      const unit = MOCK_UNITS.find((u) => String(u.id) === String(form.unit_id)) || MOCK_UNITS[0];
+      const unit = units.find((u) => String(u.id) === String(form.unit_id)) || units[0];
       const payload = {
         name: form.name.trim(),
         hostname: form.hostname.trim(),
-        ip: form.ip.trim() || '192.168.56.60',
+        ip: form.ip.trim() || null,
         endpoint: `https://${form.hostname.trim()}`,
-        unit_id: unit.id,
-        unit_name: unit.name,
-        unit_code: unit.code,
+        unit_id: unit ? unit.id : Number(form.unit_id),
+        unit_name: unit?.name,
+        unit_code: unit?.code,
         criticality: form.criticality,
-        pic_name: `PIC ${unit.name.replace('Unit ', '')}`,
         data_origin: DATA_ORIGINS.SYNTHETIC,
-        updated_at: new Date().toISOString(),
       };
       const res = await createAsset(payload);
       const created = res.data || { ...payload };
       setAssets((prev) => [created, ...prev]);
       setPagination((prev) => ({ ...prev, total: prev.total + 1 }));
-      setForm(EMPTY_FORM);
+      setForm({
+        ...EMPTY_FORM,
+        unit_id: units[0] ? String(units[0].id) : EMPTY_FORM.unit_id,
+      });
       setShowForm(false);
       setFeedback(`Aset ${created.id || payload.hostname} berhasil ditambahkan.`);
     } catch (err) {
@@ -212,7 +284,7 @@ export function AssetsPage() {
                   onChange={(e) => setForm((f) => ({ ...f, unit_id: e.target.value }))}
                   className={`${selectClass} w-full`}
                 >
-                  {MOCK_UNITS.map((u) => (
+                  {units.map((u) => (
                     <option key={u.id} value={u.id}>{u.name}</option>
                   ))}
                 </select>
@@ -260,7 +332,7 @@ export function AssetsPage() {
                   aria-label="Filter unit"
                 >
                   <option value="">Semua unit</option>
-                  {MOCK_UNITS.map((u) => (
+                  {units.map((u) => (
                     <option key={u.id} value={u.id}>{u.name}</option>
                   ))}
                 </select>
@@ -380,42 +452,127 @@ export function AssetsPage() {
                   <h2 className="mt-0.5 text-[16px] font-bold text-ink">{selected.name}</h2>
                   <p className="text-[13px] text-ink-secondary">{selected.hostname}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelected(null)}
-                  aria-label="Tutup detail aset"
-                  className="touch-target inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                >
-                  <Icon name="X" size={16} />
-                </button>
+                <div className="flex items-center gap-1">
+                  {canEdit && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setIsEditing((v) => !v)}
+                    >
+                      {isEditing ? 'Batal' : 'Edit'}
+                    </Button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelected(null);
+                      setIsEditing(false);
+                    }}
+                    aria-label="Tutup detail aset"
+                    className="touch-target inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                  >
+                    <Icon name="X" size={16} />
+                  </button>
+                </div>
               </div>
 
-              <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line-subtle bg-surface-elevated p-4 text-[12.5px]">
-                <div>
-                  <dt className="text-ink-muted">Unit pemilik</dt>
-                  <dd className="mt-0.5 font-semibold text-ink">{selected.unit_name}</dd>
-                </div>
-                <div>
-                  <dt className="text-ink-muted">PIC</dt>
-                  <dd className="mt-0.5 font-semibold text-ink">{selected.pic_name || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-ink-muted">Alamat IP</dt>
-                  <dd className="tabular-nums mt-0.5 font-semibold text-ink">{selected.ip}</dd>
-                </div>
-                <div>
-                  <dt className="text-ink-muted">Diperbarui</dt>
-                  <dd className="tabular-nums mt-0.5 font-semibold text-ink">
-                    {formatDateTime(selected.updated_at)}
-                  </dd>
-                </div>
-                <div className="col-span-2">
-                  <dt className="text-ink-muted">Endpoint monitoring</dt>
-                  <dd className="mt-0.5 break-all font-semibold text-brand-600 dark:text-brand-400">
-                    {selected.endpoint}
-                  </dd>
-                </div>
-              </dl>
+              {isEditing && canEdit ? (
+                <form onSubmit={handleUpdate} className="space-y-3 rounded-xl border border-line-subtle bg-surface-elevated p-4">
+                  <FormField
+                    id="edit-asset-name"
+                    label="Nama aset"
+                    value={editForm.name}
+                    onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
+                    required
+                  />
+                  <FormField
+                    id="edit-asset-hostname"
+                    label="Hostname"
+                    value={editForm.hostname}
+                    onChange={(e) => setEditForm((f) => ({ ...f, hostname: e.target.value }))}
+                    required
+                  />
+                  <FormField
+                    id="edit-asset-ip"
+                    label="Alamat IP"
+                    value={editForm.ip}
+                    onChange={(e) => setEditForm((f) => ({ ...f, ip: e.target.value }))}
+                  />
+                  <FormField
+                    id="edit-asset-endpoint"
+                    label="Endpoint monitoring"
+                    value={editForm.endpoint}
+                    onChange={(e) => setEditForm((f) => ({ ...f, endpoint: e.target.value }))}
+                    required
+                  />
+                  {isAdmin && (
+                    <div className="space-y-1.5">
+                      <label htmlFor="edit-asset-unit" className="block text-[13px] font-medium leading-none text-ink">
+                        Unit pemilik
+                      </label>
+                      <select
+                        id="edit-asset-unit"
+                        value={editForm.unit_id}
+                        onChange={(e) => setEditForm((f) => ({ ...f, unit_id: e.target.value }))}
+                        className={`${selectClass} w-full`}
+                      >
+                        {units.map((u) => (
+                          <option key={u.id} value={u.id}>{u.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <div className="space-y-1.5">
+                    <label htmlFor="edit-asset-criticality" className="block text-[13px] font-medium leading-none text-ink">
+                      Kritikalitas
+                    </label>
+                    <select
+                      id="edit-asset-criticality"
+                      value={editForm.criticality}
+                      onChange={(e) => setEditForm((f) => ({ ...f, criticality: e.target.value }))}
+                      className={`${selectClass} w-full`}
+                    >
+                      <option value="rendah">Rendah</option>
+                      <option value="sedang">Sedang</option>
+                      <option value="tinggi">Tinggi</option>
+                      <option value="sangat_tinggi">Sangat tinggi</option>
+                    </select>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-1">
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setIsEditing(false)}>
+                      Batal
+                    </Button>
+                    <Button type="submit" size="sm">Simpan perubahan</Button>
+                  </div>
+                </form>
+              ) : (
+                <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line-subtle bg-surface-elevated p-4 text-[12.5px]">
+                  <div>
+                    <dt className="text-ink-muted">Unit pemilik</dt>
+                    <dd className="mt-0.5 font-semibold text-ink">{selected.unit_name}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-muted">PIC</dt>
+                    <dd className="mt-0.5 font-semibold text-ink">{selected.pic_name || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-muted">Alamat IP</dt>
+                    <dd className="tabular-nums mt-0.5 font-semibold text-ink">{selected.ip || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-muted">Diperbarui</dt>
+                    <dd className="tabular-nums mt-0.5 font-semibold text-ink">
+                      {formatDateTime(selected.updated_at)}
+                    </dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="text-ink-muted">Endpoint monitoring</dt>
+                    <dd className="mt-0.5 break-all font-semibold text-brand-600 dark:text-brand-400">
+                      {selected.endpoint}
+                    </dd>
+                  </div>
+                </dl>
+              )}
 
               <div>
                 <h3 className="text-[13px] font-bold text-ink">Riwayat aktivitas aset</h3>

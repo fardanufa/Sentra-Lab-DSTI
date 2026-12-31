@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MOCK_UNITS } from '../../services/mockModuleData';
+import { listUnits } from '../../services/moduleServices';
 import { generateCaptchaChallenge } from '../../utils/captcha';
 import { Button, Icon, Spinner } from '../atoms';
 import { CaptchaField } from '../molecules';
@@ -9,7 +10,27 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function RegisterForm({ onSubmit, loading = false, serverError = null }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [units, setUnits] = useState(MOCK_UNITS);
   const [unitId, setUnitId] = useState(String(MOCK_UNITS[0]?.id ?? 1));
+
+  useEffect(() => {
+    let active = true;
+    listUnits()
+      .then((res) => {
+        if (active && Array.isArray(res.data) && res.data.length > 0) {
+          setUnits(res.data);
+          setUnitId((prev) =>
+            res.data.some((u) => String(u.id) === String(prev)) ? prev : String(res.data[0].id)
+          );
+        }
+      })
+      .catch(() => {
+        // Keep fallback options if unit metadata is temporarily unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -167,7 +188,7 @@ export function RegisterForm({ onSubmit, loading = false, serverError = null }) 
           onChange={(e) => setUnitId(e.target.value)}
           className={`${inputBaseClass} px-3.5 ${okBorder}`}
         >
-          {MOCK_UNITS.map((unit) => (
+          {units.map((unit) => (
             <option key={unit.id} value={unit.id}>
               {unit.name}
             </option>

@@ -2,6 +2,7 @@ const {
   parsePositiveInt,
   parsePagination,
   parseOptionalAssetId,
+  parseOptionalTimestamp,
 } = require('../utils/queryParams');
 const HttpError = require('../utils/httpError');
 
@@ -18,6 +19,9 @@ function validateOwnershipQuery(query = {}) {
   const asset_id = parseOptionalAssetId(query.asset_id);
   const requester_id = query.requester_id !== undefined && query.requester_id !== ''
     ? parsePositiveInt(query.requester_id, 'requester_id')
+    : undefined;
+  const unit_id = query.unit_id !== undefined && query.unit_id !== ''
+    ? parsePositiveInt(query.unit_id, 'unit_id')
     : undefined;
 
   let action;
@@ -40,7 +44,13 @@ function validateOwnershipQuery(query = {}) {
     }
   }
 
-  return { page, limit, asset_id, requester_id, action, status };
+  const from = parseOptionalTimestamp(query.from, 'from');
+  const to = parseOptionalTimestamp(query.to, 'to');
+  if (from && to && new Date(from) > new Date(to)) {
+    throw new HttpError(400, 'Parameter from tidak boleh lebih besar dari to', 'VALIDATION_ERROR');
+  }
+
+  return { page, limit, asset_id, requester_id, unit_id, action, status, from, to };
 }
 
 function validateCreateOwnershipRequest(body = {}) {

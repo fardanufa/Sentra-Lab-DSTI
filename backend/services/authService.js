@@ -1,6 +1,9 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/userRepository');
+const unitRepository = require('../repositories/unitRepository');
+const auditService = require('./auditService');
+const db = require('../utils/db');
 const HttpError = require('../utils/httpError');
 
 const VALID_ROLES = new Set(['admin', 'pic', 'viewer']);
@@ -30,6 +33,7 @@ function toPublicUser(user) {
     unit_id: user.unit_id,
     unit_code: user.unit_code,
     unit_name: user.unit_name,
+    is_active: user.is_active !== false,
   };
 }
 
@@ -76,13 +80,15 @@ function verifyAccessToken(token) {
   };
 }
 
-async function login(email, password) {
-  const user = await userRepository.findByEmail(email);
+async function login(identifier, password) {
+  const user = identifier.includes('@')
+    ? await userRepository.findByEmail(identifier)
+    : await userRepository.findByEmailPrefixUnique(identifier);
   const hashToCheck = user && user.is_active ? user.password_hash : getDummyHash();
   const isPasswordValid = await bcrypt.compare(password, hashToCheck);
 
   if (!user || !user.is_active || !isPasswordValid) {
-    throw new HttpError(401, 'Email atau password salah', 'INVALID_CREDENTIALS');
+    throw new HttpError(401, 'Email/username atau kata sandi salah', 'INVALID_CREDENTIALS');
   }
 
   const token = signAccessToken(user);
@@ -90,6 +96,61 @@ async function login(email, password) {
     token,
     user: toPublicUser(user),
   };
+}
+
+async function register({ name, email, password, unit_id }) {
+  try {
+    return await db.withTransaction(async (client) => {
+      const unit = await unitRepository.findById(unit_id, client);
+      if (!unit) {
+        throw new HttpError(400, 'Unit kerja tidak valid', 'INVALID_REFERENCE');
+      }
+
+      const existing = await userRepository.findByEmail(email, client);
+      if (existing) {
+        throw new HttpError(409, 'Email sudah terdaftar. Silakan masuk menggunakan akun tersebut.', 'DUPLICATE_EMAIL');
+      }
+
+      const passwordHash = await bcrypt.hash(password, 10);
+      // Registrasi mandiri selalu mendapatkan role viewer demi keamanan RBAC.
+      const created = await userRepository.createUser(
+        {
+          name,
+          email,
+          password_hash: passwordHash,
+          role: 'viewer',
+          unit_id: unit.id,
+          is_active: true,
+        },
+        client
+      );
+
+      await auditService.recordAudit({
+        actorId: created.id,
+        action: 'user.registered',
+        entity: 'user',
+        entityId: created.id,
+        detail: {
+          name: created.name,
+          email: created.email,
+          role: created.role,
+          unit_id: created.unit_id,
+        },
+        client,
+      });
+
+      const token = signAccessToken(created);
+      return {
+        token,
+        user: toPublicUser(created),
+      };
+    });
+  } catch (err) {
+    if (err && err.code === '23505') {
+      throw new HttpError(409, 'Email sudah terdaftar. Silakan masuk menggunakan akun tersebut.', 'DUPLICATE_EMAIL');
+    }
+    throw err;
+  }
 }
 
 async function getProfile(userId) {
@@ -103,6 +164,7 @@ async function getProfile(userId) {
 module.exports = {
   VALID_ROLES,
   login,
+  register,
   getProfile,
   signAccessToken,
   verifyAccessToken,

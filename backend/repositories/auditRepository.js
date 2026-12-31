@@ -41,6 +41,17 @@ function buildAuditFilters(filters) {
     params.push(filters.to);
     clauses.push(`a.created_at <= $${params.length}`);
   }
+  if (filters.search) {
+    params.push(`%${filters.search}%`);
+    clauses.push(
+      `(COALESCE(u.name, '') ILIKE $${params.length}
+        OR COALESCE(u.email, '') ILIKE $${params.length}
+        OR a.action ILIKE $${params.length}
+        OR a.entity ILIKE $${params.length}
+        OR COALESCE(a.entity_id, '') ILIKE $${params.length}
+        OR a.detail::text ILIKE $${params.length})`
+    );
+  }
 
   return {
     whereSql: clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '',
@@ -53,7 +64,12 @@ async function listAudits(filters) {
   const offset = (filters.page - 1) * filters.limit;
 
   const countResult = await db.query(
-    `SELECT COUNT(*)::int AS total FROM audit_logs a ${whereSql}`,
+    `
+      SELECT COUNT(*)::int AS total
+      FROM audit_logs a
+      LEFT JOIN users u ON u.id = a.actor_id
+      ${whereSql}
+    `,
     params
   );
 

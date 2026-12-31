@@ -8,6 +8,14 @@ const loginLimiter = rateLimit({
   message: { error: 'Terlalu banyak percobaan login. Coba lagi nanti.' },
 });
 
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Terlalu banyak percobaan registrasi. Coba lagi nanti.' },
+});
+
 const ingestLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 120,
@@ -18,5 +26,6 @@ const ingestLimiter = rateLimit({
 
 module.exports = {
   loginLimiter,
+  registerLimiter,
   ingestLimiter,
 };
