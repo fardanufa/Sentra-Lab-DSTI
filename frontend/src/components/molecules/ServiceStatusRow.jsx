@@ -10,6 +10,7 @@ export function ServiceStatusRow({
   maxLatencyMs = 40,
 }) {
   const isOnline = status === 'online';
+  const isUnknown = status === 'unknown' || !status;
   const ratio =
     isOnline && typeof responseMs === 'number' && maxLatencyMs > 0
       ? Math.min(100, Math.max(10, Math.round((responseMs / maxLatencyMs) * 100)))
@@ -22,7 +23,9 @@ export function ServiceStatusRow({
           className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
             isOnline
               ? 'border-risk-low-border bg-risk-low-bg text-risk-low-ink'
-              : 'border-risk-critical-border bg-risk-critical-bg text-risk-critical-ink'
+              : isUnknown
+                ? 'border-line bg-surface-elevated text-ink-muted'
+                : 'border-risk-critical-border bg-risk-critical-bg text-risk-critical-ink'
           }`}
         >
           <Icon name="Server" size={15} strokeWidth={1.85} />
@@ -48,16 +51,24 @@ export function ServiceStatusRow({
       <div className="flex items-center justify-end md:justify-start">
         <span
           className={`inline-flex items-center gap-2 text-[12.5px] font-semibold leading-none whitespace-nowrap ${
-            isOnline ? 'text-risk-low-ink' : 'text-risk-critical-ink'
+            isOnline
+              ? 'text-risk-low-ink'
+              : isUnknown
+                ? 'text-ink-muted'
+                : 'text-risk-critical-ink'
           }`}
         >
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
-              isOnline ? 'bg-status-online' : 'bg-status-offline'
+              isOnline
+                ? 'bg-status-online'
+                : isUnknown
+                  ? 'bg-ink-muted/60'
+                  : 'bg-status-offline'
             }`}
             aria-hidden="true"
           />
-          <span>{isOnline ? 'Online' : 'Offline'}</span>
+          <span>{isOnline ? 'Online' : isUnknown ? 'Belum ada data' : 'Offline'}</span>
         </span>
       </div>
 

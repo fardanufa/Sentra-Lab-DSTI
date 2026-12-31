@@ -72,34 +72,45 @@ export function AssetsPage() {
   async function handleCreate(e) {
     e.preventDefault();
     if (!form.name.trim() || !form.hostname.trim()) return;
-    const unit = MOCK_UNITS.find((u) => String(u.id) === String(form.unit_id)) || MOCK_UNITS[0];
-    const payload = {
-      name: form.name.trim(),
-      hostname: form.hostname.trim(),
-      ip: form.ip.trim() || '192.168.56.60',
-      endpoint: `https://${form.hostname.trim()}`,
-      unit_id: unit.id,
-      unit_name: unit.name,
-      unit_code: unit.code,
-      criticality: form.criticality,
-      pic_name: `PIC ${unit.name.replace('Unit ', '')}`,
-      data_origin: DATA_ORIGINS.SYNTHETIC,
-      updated_at: new Date().toISOString(),
-    };
-    const res = await createAsset(payload);
-    setAssets((prev) => [{ ...payload, ...res.data }, ...prev]);
-    setPagination((prev) => ({ ...prev, total: prev.total + 1 }));
-    setForm(EMPTY_FORM);
-    setShowForm(false);
-    setFeedback(`Aset ${res.data?.id || payload.hostname} berhasil ditambahkan (simulasi lokal).`);
+    setError('');
+    try {
+      const unit = MOCK_UNITS.find((u) => String(u.id) === String(form.unit_id)) || MOCK_UNITS[0];
+      const payload = {
+        name: form.name.trim(),
+        hostname: form.hostname.trim(),
+        ip: form.ip.trim() || '192.168.56.60',
+        endpoint: `https://${form.hostname.trim()}`,
+        unit_id: unit.id,
+        unit_name: unit.name,
+        unit_code: unit.code,
+        criticality: form.criticality,
+        pic_name: `PIC ${unit.name.replace('Unit ', '')}`,
+        data_origin: DATA_ORIGINS.SYNTHETIC,
+        updated_at: new Date().toISOString(),
+      };
+      const res = await createAsset(payload);
+      const created = res.data || { ...payload };
+      setAssets((prev) => [created, ...prev]);
+      setPagination((prev) => ({ ...prev, total: prev.total + 1 }));
+      setForm(EMPTY_FORM);
+      setShowForm(false);
+      setFeedback(`Aset ${created.id || payload.hostname} berhasil ditambahkan.`);
+    } catch (err) {
+      setError(err.message || 'Gagal menambahkan aset.');
+    }
   }
 
   async function handleDelete(id) {
-    await deleteAsset(id);
-    setAssets((prev) => prev.filter((item) => item.id !== id));
-    setPagination((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }));
-    if (selected?.id === id) setSelected(null);
-    setFeedback(`Aset ${id} dihapus dari tampilan sesi ini.`);
+    setError('');
+    try {
+      await deleteAsset(id);
+      setAssets((prev) => prev.filter((item) => item.id !== id));
+      setPagination((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }));
+      if (selected?.id === id) setSelected(null);
+      setFeedback(`Aset ${id} berhasil dihapus.`);
+    } catch (err) {
+      setError(err.message || 'Gagal menghapus aset.');
+    }
   }
 
   const selectClass =

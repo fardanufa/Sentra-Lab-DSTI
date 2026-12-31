@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
-import { getMockLogs } from '../../services/moduleServices';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { listLogs } from '../../services/moduleServices';
 import { formatDateTime } from '../../utils/format';
-import { Card, CardContent, Icon, StatusDot } from '../atoms';
+import { Card, CardContent, Icon, Spinner, StatusDot } from '../atoms';
 import { PageHeader, SearchBar } from '../molecules';
 
 function getHttpTone(status) {
@@ -11,24 +11,36 @@ function getHttpTone(status) {
 }
 
 export function LogsPage() {
-  const logs = useMemo(() => getMockLogs(), []);
+  const [logs, setLogs] = useState([]);
   const [search, setSearch] = useState('');
   const [sourceFilter, setSourceFilter] = useState('');
   const [selected, setSelected] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return logs.filter((item) => {
-      if (sourceFilter && item.source !== sourceFilter) return false;
-      if (!q) return true;
-      return (
-        item.hostname.toLowerCase().includes(q) ||
-        item.path.toLowerCase().includes(q) ||
-        item.event_id.toLowerCase().includes(q) ||
-        item.test_id.toLowerCase().includes(q)
-      );
-    });
-  }, [logs, search, sourceFilter]);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await listLogs({
+        page: 1,
+        limit: 50,
+        source: sourceFilter || undefined,
+        search: search.trim(),
+      });
+      setLogs(res.data || []);
+    } catch (err) {
+      setError(err.message || 'Gagal memuat event log.');
+    } finally {
+      setLoading(false);
+    }
+  }, [sourceFilter, search]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const filtered = logs;
 
   const stats = useMemo(() => {
     const total = logs.length;
@@ -92,63 +104,75 @@ export function LogsPage() {
             </select>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left">
-              <thead>
-                <tr className="border-b border-line-subtle bg-surface-elevated text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  <th className="px-5 py-3">Layanan</th>
-                  <th className="px-4 py-3">Permintaan</th>
-                  <th className="px-4 py-3">Node</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Latensi</th>
-                  <th className="px-5 py-3 text-right">Waktu</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-subtle">
-                {filtered.map((item) => (
-                  <tr
-                    key={item.id}
-                    aria-selected={selected?.id === item.id}
-                    onClick={() => setSelected(item)}
-                    className={`cursor-pointer transition-colors hover:bg-surface-elevated ${
-                      selected?.id === item.id ? 'bg-surface-elevated/80' : ''
-                    }`}
-                  >
-                    <td className="px-5 py-3.5">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelected(item);
-                        }}
-                        aria-label={`Lihat detail event ${item.hostname} ${item.path}`}
-                        className="block rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
-                      >
-                        <p className="text-[13.5px] font-semibold text-ink">{item.hostname}</p>
-                        <p className="mt-0.5 text-xs text-ink-muted">{item.test_id}</p>
-                      </button>
-                    </td>
-                    <td className="px-4 py-3.5 text-[13px] font-medium text-ink-secondary">
-                      <span className="font-semibold text-ink">{item.method}</span> {item.path}
-                    </td>
-                    <td className="px-4 py-3.5 text-[12.5px] font-semibold text-ink-muted">
-                      {item.agent_id}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <StatusDot tone={getHttpTone(item.status)} label={`HTTP ${item.status}`} />
-                    </td>
-                    <td className="tabular-nums px-4 py-3.5 text-right text-[13px] font-semibold text-ink">
-                      {Math.round(item.request_time * 1000)} ms
-                    </td>
-                    <td className="tabular-nums px-5 py-3.5 text-right text-[12px] text-ink-muted">
-                      {formatDateTime(item.event_at)}
-                    </td>
+          {loading ? (
+            <div className="flex items-center justify-center gap-3 py-16 text-sm text-ink-secondary">
+              <Spinner />
+              <span>Memuat event log...</span>
+            </div>
+          ) : error ? (
+            <p className="px-6 py-12 text-center text-sm font-medium text-risk-critical-ink">{error}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left">
+                <thead>
+                  <tr className="border-b border-line-subtle bg-surface-elevated text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <th className="px-5 py-3">Layanan</th>
+                    <th className="px-4 py-3">Permintaan</th>
+                    <th className="px-4 py-3">Node</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Latensi</th>
+                    <th className="px-5 py-3 text-right">Waktu</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {filtered.length === 0 && (
+                </thead>
+                <tbody className="divide-y divide-line-subtle">
+                  {filtered.map((item) => (
+                    <tr
+                      key={item.id}
+                      aria-selected={selected?.id === item.id}
+                      onClick={() => setSelected(item)}
+                      className={`cursor-pointer transition-colors hover:bg-surface-elevated ${
+                        selected?.id === item.id ? 'bg-surface-elevated/80' : ''
+                      }`}
+                    >
+                      <td className="px-5 py-3.5">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelected(item);
+                          }}
+                          aria-label={`Lihat detail event ${item.hostname} ${item.path}`}
+                          className="block rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
+                        >
+                          <p className="text-[13.5px] font-semibold text-ink">{item.hostname}</p>
+                          <p className="mt-0.5 text-xs text-ink-muted">{item.test_id}</p>
+                        </button>
+                      </td>
+                      <td className="px-4 py-3.5 text-[13px] font-medium text-ink-secondary">
+                        <span className="font-semibold text-ink">{item.method}</span> {item.path}
+                      </td>
+                      <td className="px-4 py-3.5 text-[12.5px] font-semibold text-ink-muted">
+                        {item.agent_id}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusDot
+                          tone={getHttpTone(item.status)}
+                          label={item.status > 0 ? `HTTP ${item.status}` : '—'}
+                        />
+                      </td>
+                      <td className="tabular-nums px-4 py-3.5 text-right text-[13px] font-semibold text-ink">
+                        {Math.round(item.request_time * 1000)} ms
+                      </td>
+                      <td className="tabular-nums px-5 py-3.5 text-right text-[12px] text-ink-muted">
+                        {formatDateTime(item.event_at)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!loading && !error && filtered.length === 0 && (
             <p className="px-6 py-12 text-center text-sm font-medium text-ink-muted">
               Tidak ada event log yang cocok dengan pencarian Anda.
             </p>

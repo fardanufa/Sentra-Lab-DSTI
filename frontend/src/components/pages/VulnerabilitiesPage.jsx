@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { getMockVulnerabilities } from '../../services/moduleServices';
+import { listVulnerabilities, updateVulnerability } from '../../services/moduleServices';
 import { ROLES } from '../../utils/constants';
-import { Badge, Button, Card, Icon } from '../atoms';
+import { Badge, Button, Card, Icon, Spinner } from '../atoms';
 import { PageHeader, SearchBar } from '../molecules';
 
 const STATUS_META = {
@@ -71,9 +71,28 @@ export function VulnerabilitiesPage() {
   const canEdit = user?.role === ROLES.ADMIN || user?.role === ROLES.PIC;
   const isAdmin = user?.role === ROLES.ADMIN;
 
-  const [items, setItems] = useState(() => getMockVulnerabilities());
+  const [items, setItems] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await listVulnerabilities({ page: 1, limit: 100, user });
+      setItems(res.data || []);
+    } catch (err) {
+      setError(err.message || 'Gagal memuat daftar kerentanan.');
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const scopedItems = useMemo(() => {
     if (isAdmin || !user?.unit_id) return items;
@@ -86,9 +105,9 @@ export function VulnerabilitiesPage() {
       if (statusFilter && item.status !== statusFilter) return false;
       if (!q) return true;
       return (
-        item.sim_code.toLowerCase().includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        item.hostname.toLowerCase().includes(q)
+        item.sim_code?.toLowerCase().includes(q) ||
+        item.title?.toLowerCase().includes(q) ||
+        item.hostname?.toLowerCase().includes(q)
       );
     });
   }, [scopedItems, search, statusFilter]);
@@ -103,21 +122,33 @@ export function VulnerabilitiesPage() {
     [scopedItems]
   );
 
-  function updateStatus(id, nextStatus) {
-    setItems((prev) =>
-      prev.map((row) =>
-        row.id === id
-          ? {
-              ...row,
-              status: nextStatus,
-              remediation_evidence:
-                nextStatus === 'menunggu_verifikasi'
-                  ? 'Perbaikan telah diterapkan pada konfigurasi lab.'
-                  : row.remediation_evidence,
-            }
-          : row
-      )
-    );
+  async function updateStatus(id, nextStatus) {
+    setError('');
+    const evidence =
+      nextStatus === 'menunggu_verifikasi'
+        ? 'Perbaikan telah diterapkan pada konfigurasi lab.'
+        : undefined;
+    try {
+      const res = await updateVulnerability(id, {
+        status: nextStatus,
+        ...(evidence ? { remediation_evidence: evidence } : {}),
+      });
+      setItems((prev) =>
+        prev.map((row) =>
+          row.id === id
+            ? {
+                ...row,
+                ...(res.data || {}),
+                status: nextStatus,
+                remediation_evidence:
+                  res.data?.remediation_evidence ?? evidence ?? row.remediation_evidence,
+              }
+            : row
+        )
+      );
+    } catch (err) {
+      setError(err.message || 'Gagal memperbarui status temuan.');
+    }
   }
 
   return (
@@ -191,9 +222,21 @@ export function VulnerabilitiesPage() {
         </div>
 
         <div className="space-y-3 p-4">
-          {filtered.map((item) => {
+          {loading && (
+            <div className="flex items-center justify-center gap-3 py-14 text-sm text-ink-secondary">
+              <Spinner />
+              <span>Memuat daftar kerentanan...</span>
+            </div>
+          )}
+          {!loading && error && (
+            <p className="rounded-xl border border-risk-critical-border bg-risk-critical-bg px-4 py-3 text-sm font-medium text-risk-critical-ink">
+              {error}
+            </p>
+          )}
+          {!loading && filtered.map((item) => {
             const statusMeta = STATUS_META[item.status] || STATUS_META.terbuka;
-            const level = scoreToLevel(item.score);
+            const numericScore = Number(item.score) || 0;
+            const level = scoreToLevel(numericScore);
             const levelMeta = LEVEL_HIGHLIGHT[level] || LEVEL_HIGHLIGHT.rendah;
 
             const hasAction =
@@ -209,10 +252,10 @@ export function VulnerabilitiesPage() {
                 <div className="flex items-center gap-3.5 lg:block">
                   <div
                     className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl shadow-sm ${levelMeta.scoreClass}`}
-                    title={`Skor kerentanan ${item.score.toFixed(1)} (${levelMeta.label})`}
+                    title={`Skor kerentanan ${numericScore.toFixed(1)} (${levelMeta.label})`}
                   >
                     <span className="tabular-nums text-[18px] font-extrabold leading-none">
-                      {item.score.toFixed(1)}
+                      {numericScore.toFixed(1)}
                     </span>
                     <span className="mt-1 text-[11px] font-bold uppercase tracking-wider opacity-95">
                       {levelMeta.label}
@@ -311,7 +354,7 @@ export function VulnerabilitiesPage() {
               </div>
             );
           })}
-          {filtered.length === 0 && (
+          {!loading && !error && filtered.length === 0 && (
             <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-surface-elevated text-ink-muted">
                 <Icon name="ShieldCheck" size={20} />

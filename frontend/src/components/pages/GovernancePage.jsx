@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { MOCK_ASSETS } from '../../services/mockModuleData';
-import { getMockOwnershipRequests } from '../../services/moduleServices';
-import { DATA_ORIGINS, ROLES } from '../../utils/constants';
+import {
+  createOwnershipRequest,
+  listAssets,
+  listOwnershipRequests,
+  reviewOwnershipRequest,
+} from '../../services/moduleServices';
+import { ROLES } from '../../utils/constants';
 import { formatDateTime } from '../../utils/format';
-import { Badge, Button, Card, CardContent, Icon, Input } from '../atoms';
+import { Badge, Button, Card, CardContent, Icon, Input, Spinner } from '../atoms';
 import { PageHeader } from '../molecules';
 
 const REQUEST_STATUS_META = {
@@ -38,15 +42,41 @@ const SUMMARY_FILL = {
 export function GovernancePage() {
   const { user } = useAuth();
   const isAdmin = user?.role === ROLES.ADMIN;
-  const canSubmit = user?.role === ROLES.PIC || isAdmin;
+  const canSubmit = user?.role === ROLES.PIC;
 
-  const [requests, setRequests] = useState(() => getMockOwnershipRequests());
+  const [requests, setRequests] = useState([]);
+  const [assets, setAssets] = useState([]);
   const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
-  const [assetId, setAssetId] = useState(MOCK_ASSETS[0]?.id || 'AST-001');
+  const [assetId, setAssetId] = useState('');
   const [action, setAction] = useState('claim');
   const [reason, setReason] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [reqRes, assetRes] = await Promise.all([
+        listOwnershipRequests({ page: 1, limit: 100 }),
+        canSubmit ? listAssets({ page: 1, limit: 100, user }) : Promise.resolve({ data: [] }),
+      ]);
+      setRequests(reqRes.data || []);
+      const assetList = assetRes.data || [];
+      setAssets(assetList);
+      setAssetId((prev) => prev || assetList[0]?.id || '');
+    } catch (err) {
+      setError(err.message || 'Gagal memuat daftar pengajuan kepemilikan.');
+    } finally {
+      setLoading(false);
+    }
+  }, [canSubmit, user]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const counts = useMemo(
     () => ({
@@ -63,44 +93,53 @@ export function GovernancePage() {
     return requests.filter((r) => r.status === statusFilter);
   }, [requests, statusFilter]);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!reason.trim()) return;
-    const asset = MOCK_ASSETS.find((a) => a.id === assetId);
-    const next = {
-      id: Date.now(),
-      asset_id: assetId,
-      hostname: asset?.hostname || assetId,
-      requester_name: user?.name || 'Pengguna Lab',
-      unit_name: user?.unit_name || 'Unit Teknologi Informasi',
-      action,
-      reason: reason.trim(),
-      status: 'pending',
-      reviewer_name: null,
-      created_at: new Date().toISOString(),
-      data_origin: DATA_ORIGINS.SYNTHETIC,
-    };
-    setRequests((prev) => [next, ...prev]);
-    setReason('');
-    setShowForm(false);
-    setFeedback(
-      `Pengajuan ${(ACTION_META[action]?.label || action).toLowerCase()} untuk ${next.hostname} telah dikirim.`
-    );
+    if (!reason.trim() || !assetId) return;
+    setError('');
+    try {
+      const res = await createOwnershipRequest({
+        asset_id: assetId,
+        action,
+        reason: reason.trim(),
+        user,
+      });
+      if (res.data) {
+        setRequests((prev) => [res.data, ...prev]);
+      }
+      setReason('');
+      setShowForm(false);
+      setFeedback(
+        `Pengajuan ${(ACTION_META[action]?.label || action).toLowerCase()} untuk ${res.data?.hostname || assetId} telah dikirim.`
+      );
+    } catch (err) {
+      setError(err.message || 'Gagal mengirim pengajuan.');
+    }
   }
 
-  function handleDecision(id, decision) {
-    setRequests((prev) =>
-      prev.map((row) =>
-        row.id === id
-          ? {
-              ...row,
-              status: decision,
-              reviewer_name: user?.name || 'Admin SENTRA',
-            }
-          : row
-      )
-    );
-    setFeedback(decision === 'approved' ? 'Pengajuan telah disetujui.' : 'Pengajuan telah ditolak.');
+  async function handleDecision(id, decision) {
+    setError('');
+    try {
+      const res = await reviewOwnershipRequest(id, {
+        status: decision,
+        reviewer_name: user?.name || 'Admin SENTRA',
+      });
+      setRequests((prev) =>
+        prev.map((row) =>
+          row.id === id
+            ? {
+                ...row,
+                ...(res.data || {}),
+                status: decision,
+                reviewer_name: res.data?.reviewer_name || user?.name || 'Admin SENTRA',
+              }
+            : row
+        )
+      );
+      setFeedback(decision === 'approved' ? 'Pengajuan telah disetujui.' : 'Pengajuan telah ditolak.');
+    } catch (err) {
+      setError(err.message || 'Gagal memproses keputusan pengajuan.');
+    }
   }
 
   const selectClass =
@@ -136,6 +175,12 @@ export function GovernancePage() {
           </>
         }
       />
+
+      {error && (
+        <p className="rounded-xl border border-risk-critical-border bg-risk-critical-bg px-4 py-3 text-sm font-medium text-risk-critical-ink">
+          {error}
+        </p>
+      )}
 
       {feedback && (
         <div className="animate-enter flex items-center justify-between gap-3 rounded-xl bg-[var(--badge-brand-bg)] px-4 py-3 text-[13px] font-medium text-[var(--badge-brand-ink)]">
@@ -210,7 +255,7 @@ export function GovernancePage() {
                   onChange={(e) => setAssetId(e.target.value)}
                   className={`${selectClass} w-full`}
                 >
-                  {MOCK_ASSETS.map((a) => (
+                  {assets.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.id} — {a.hostname}
                     </option>
@@ -300,7 +345,12 @@ export function GovernancePage() {
         </div>
 
         <div className="divide-y divide-line-subtle">
-          {filtered.map((item) => {
+          {loading ? (
+            <div className="flex items-center justify-center gap-3 py-14 text-sm text-ink-secondary">
+              <Spinner />
+              <span>Memuat daftar pengajuan...</span>
+            </div>
+          ) : filtered.map((item) => {
             const meta = REQUEST_STATUS_META[item.status] || REQUEST_STATUS_META.pending;
             const actionMeta = ACTION_META[item.action] || ACTION_META.claim;
             return (
@@ -380,7 +430,7 @@ export function GovernancePage() {
               </div>
             );
           })}
-          {filtered.length === 0 && (
+          {!loading && filtered.length === 0 && (
             <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-surface-elevated text-ink-muted">
                 <Icon name="FileCheck2" size={20} />

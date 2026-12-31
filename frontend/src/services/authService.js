@@ -45,9 +45,10 @@ export async function loginRequest({ email, password }) {
     };
   }
 
+  const normalizedEmail = String(email || '').trim().toLowerCase();
   return apiRequest('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email: normalizedEmail, password }),
   });
 }
 

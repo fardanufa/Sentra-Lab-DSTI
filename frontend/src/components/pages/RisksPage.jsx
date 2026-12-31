@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
-import { getMockRisks } from '../../services/moduleServices';
-import { Badge, Card, Icon } from '../atoms';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../../hooks/useAuth';
+import { listRisks, recalculateRisks } from '../../services/moduleServices';
+import { ROLES } from '../../utils/constants';
+import { Badge, Button, Card, Icon, Spinner } from '../atoms';
 import { PageHeader } from '../molecules';
 
 const RISK_HIGHLIGHT = {
@@ -60,7 +62,22 @@ const RISK_HIGHLIGHT = {
     rankPill:
       'border border-[var(--row-low-icon-border)] bg-[var(--rank-low-bg)] text-[var(--rank-low-ink)]',
   },
+  belum_tersedia: {
+    label: 'Belum dinilai',
+    rowClass: 'border-line bg-surface-elevated hover:bg-surface-muted/70',
+    ink: 'text-ink',
+    muted: 'text-ink-muted',
+    iconClass: 'border-line-strong bg-surface-card text-ink-muted',
+    pillClass: 'bg-surface-muted text-ink-secondary',
+    trackClass: 'bg-surface-muted',
+    barClass: 'bg-ink-muted/40',
+    rankPill: 'border border-line-strong bg-surface-card text-ink-secondary',
+  },
 };
+
+function fmtNum(val, digits = 2) {
+  return typeof val === 'number' && !Number.isNaN(val) ? val.toFixed(digits) : '—';
+}
 
 const LEVEL_TABS = [
   { key: '', label: 'Semua' },
@@ -71,8 +88,47 @@ const LEVEL_TABS = [
 ];
 
 export function RisksPage() {
-  const risks = useMemo(() => getMockRisks(), []);
+  const { user } = useAuth();
+  const isAdmin = user?.role === ROLES.ADMIN;
+
+  const [risks, setRisks] = useState([]);
   const [levelFilter, setLevelFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [recalculating, setRecalculating] = useState(false);
+  const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await listRisks({ page: 1, limit: 100 });
+      setRisks(res.data || []);
+    } catch (err) {
+      setError(err.message || 'Gagal memuat pemeringkatan risiko.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  async function handleRecalculate() {
+    setRecalculating(true);
+    setError('');
+    setFeedback('');
+    try {
+      const res = await recalculateRisks();
+      await loadData();
+      setFeedback(`Skor risiko berhasil dihitung ulang (${res?.recalculated ?? risks.length} aset).`);
+    } catch (err) {
+      setError(err.message || 'Gagal menghitung ulang risiko.');
+    } finally {
+      setRecalculating(false);
+    }
+  }
 
   const counts = useMemo(
     () => ({
@@ -86,20 +142,33 @@ export function RisksPage() {
   );
 
   const filtered = useMemo(() => {
-    const sorted = [...risks].sort((a, b) => b.risk_score - a.risk_score);
+    const sorted = [...risks].sort((a, b) => {
+      const sa = typeof a.risk_score === 'number' ? a.risk_score : -1;
+      const sb = typeof b.risk_score === 'number' ? b.risk_score : -1;
+      return sb - sa;
+    });
     if (!levelFilter) return sorted;
     return sorted.filter((item) => item.risk_level === levelFilter);
   }, [risks, levelFilter]);
 
+  const scoredRisks = useMemo(
+    () => risks.filter((r) => typeof r.risk_score === 'number' && !Number.isNaN(r.risk_score)),
+    [risks]
+  );
+
   const avgScore = useMemo(() => {
-    if (!risks.length) return 0;
-    return Math.round((risks.reduce((s, r) => s + r.risk_score, 0) / risks.length) * 10) / 10;
-  }, [risks]);
+    if (!scoredRisks.length) return 0;
+    return (
+      Math.round(
+        (scoredRisks.reduce((s, r) => s + r.risk_score, 0) / scoredRisks.length) * 10
+      ) / 10
+    );
+  }, [scoredRisks]);
 
   const highCount = counts.kritis + counts.tinggi;
   const maxScore = useMemo(
-    () => (risks.length ? Math.max(...risks.map((r) => r.risk_score)) : 0),
-    [risks]
+    () => (scoredRisks.length ? Math.max(...scoredRisks.map((r) => r.risk_score)) : 0),
+    [scoredRisks]
   );
 
   return (
@@ -107,7 +176,38 @@ export function RisksPage() {
       <PageHeader
         title="Risiko"
         description="Pemeringkatan skor risiko aset berdasarkan komponen kerentanan (V), kritikalitas (K), dan downtime (U)."
+        actions={
+          isAdmin && (
+            <Button variant="secondary" size="sm" onClick={handleRecalculate} disabled={recalculating || loading}>
+              <Icon name="RefreshCw" size={14} className={recalculating ? 'animate-spin' : ''} />
+              <span>{recalculating ? 'Menghitung...' : 'Hitung ulang'}</span>
+            </Button>
+          )
+        }
       />
+
+      {feedback && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-risk-low-border bg-risk-low-bg px-4 py-3 text-[13px] font-medium text-risk-low-ink">
+          <div className="flex items-center gap-2">
+            <Icon name="CheckCircle2" size={16} />
+            <span>{feedback}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback('')}
+            aria-label="Tutup pemberitahuan"
+            className="touch-target inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-risk-low-ink hover:bg-risk-low-border/40"
+          >
+            <Icon name="X" size={16} />
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <p className="rounded-xl border border-risk-critical-border bg-risk-critical-bg px-4 py-3 text-sm font-medium text-risk-critical-ink">
+          {error}
+        </p>
+      )}
 
       {/* Solid full-color summary cards (purple family, no gradient/top-bar) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -242,8 +342,14 @@ export function RisksPage() {
               <span className="text-left">Skor akhir</span>
             </div>
 
-            {filtered.map((item, idx) => {
-              const highlight = RISK_HIGHLIGHT[item.risk_level] || RISK_HIGHLIGHT.rendah;
+            {loading ? (
+              <div className="flex items-center justify-center gap-3 py-14 text-sm text-ink-secondary">
+                <Spinner />
+                <span>Memuat peringkat risiko...</span>
+              </div>
+            ) : filtered.map((item, idx) => {
+              const highlight = RISK_HIGHLIGHT[item.risk_level] || RISK_HIGHLIGHT.belum_tersedia;
+              const hasScore = typeof item.risk_score === 'number' && !Number.isNaN(item.risk_score);
               return (
                 <div
                   key={item.asset_id}
@@ -274,18 +380,18 @@ export function RisksPage() {
                   </div>
 
                   <span className={`tabular-nums text-center text-[13px] font-semibold ${highlight.ink}`}>
-                    {item.v_value.toFixed(2)}
+                    {fmtNum(item.v_value, 2)}
                   </span>
                   <span className={`tabular-nums text-center text-[13px] font-semibold ${highlight.ink}`}>
-                    {item.k_value.toFixed(2)}
+                    {fmtNum(item.k_value, 2)}
                   </span>
                   <span className={`tabular-nums text-center text-[13px] font-semibold ${highlight.ink}`}>
-                    {item.u_value.toFixed(2)}
+                    {fmtNum(item.u_value, 2)}
                   </span>
 
                   <div className="flex justify-center">
                     <span
-                      className={`inline-flex w-[82px] items-center justify-center rounded-full px-2.5 py-1 text-xs font-bold leading-none ${highlight.pillClass}`}
+                      className={`inline-flex w-[88px] items-center justify-center rounded-full px-2.5 py-1 text-xs font-bold leading-none whitespace-nowrap ${highlight.pillClass}`}
                     >
                       {highlight.label}
                     </span>
@@ -295,13 +401,13 @@ export function RisksPage() {
                     <span
                       className={`tabular-nums inline-flex w-[52px] shrink-0 justify-center rounded-lg px-2 py-1 text-[13px] font-bold leading-none ${highlight.pillClass}`}
                     >
-                      {item.risk_score.toFixed(1)}
+                      {hasScore ? item.risk_score.toFixed(1) : '—'}
                     </span>
                     <div className={`h-2.5 flex-1 overflow-hidden rounded-full ${highlight.trackClass}`}>
                       <div
                         className={`animate-bar-x h-full rounded-full ${highlight.barClass}`}
                         style={{
-                          width: `${Math.min(100, item.risk_score)}%`,
+                          width: `${hasScore ? Math.min(100, item.risk_score) : 0}%`,
                           '--enter-delay': `${120 + idx * 45}ms`,
                         }}
                       />
@@ -311,7 +417,7 @@ export function RisksPage() {
               );
             })}
 
-            {filtered.length === 0 && (
+            {!loading && filtered.length === 0 && (
               <div className="rounded-xl border border-line bg-surface-elevated px-6 py-12 text-center text-sm font-medium text-ink-muted">
                 Tidak ada aset pada tingkat risiko yang dipilih.
               </div>

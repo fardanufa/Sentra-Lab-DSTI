@@ -10,7 +10,13 @@ const ACTION_META = {
   'asset.updated': { label: 'Aset diperbarui', tone: 'blue' },
   'asset.deleted': { label: 'Aset dihapus', tone: 'amber' },
   'access.denied': { label: 'Akses ditolak', tone: 'red' },
+  'vulnerability.created': { label: 'Temuan dibuat', tone: 'amber' },
+  'vulnerability.updated': { label: 'Temuan diperbarui', tone: 'blue' },
   'vulnerability.verified': { label: 'Temuan diverifikasi', tone: 'teal' },
+  'risk.recalculated': { label: 'Risiko dihitung ulang', tone: 'blue' },
+  'ownership_request.created': { label: 'Pengajuan dibuat', tone: 'blue' },
+  'ownership_request.approved': { label: 'Pengajuan disetujui', tone: 'teal' },
+  'ownership_request.rejected': { label: 'Pengajuan ditolak', tone: 'red' },
 };
 
 export function AuditLogsPage() {
@@ -74,8 +80,15 @@ export function AuditLogsPage() {
             <option value="">Semua aktivitas</option>
             <option value="asset.created">Aset dibuat</option>
             <option value="asset.updated">Aset diperbarui</option>
+            <option value="asset.deleted">Aset dihapus</option>
             <option value="access.denied">Akses ditolak</option>
+            <option value="vulnerability.created">Temuan dibuat</option>
+            <option value="vulnerability.updated">Temuan diperbarui</option>
             <option value="vulnerability.verified">Temuan diverifikasi</option>
+            <option value="risk.recalculated">Risiko dihitung ulang</option>
+            <option value="ownership_request.created">Pengajuan dibuat</option>
+            <option value="ownership_request.approved">Pengajuan disetujui</option>
+            <option value="ownership_request.rejected">Pengajuan ditolak</option>
           </select>
         </div>
 
