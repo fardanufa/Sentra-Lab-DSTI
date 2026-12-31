@@ -82,7 +82,16 @@ export default function App() {
         path="/login"
         element={
           <Suspense fallback={<RouteFallback fullScreen />}>
-            <LoginPage />
+            <LoginPage initialMode="login" />
+          </Suspense>
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          <Suspense fallback={<RouteFallback fullScreen />}>
+            <LoginPage initialMode="register" />
           </Suspense>
         }
       />

@@ -1,4 +1,5 @@
 export { Breadcrumb } from './Breadcrumb';
+export { CaptchaField } from './CaptchaField';
 export { FormField } from './FormField';
 export { ModuleShortcutCard } from './ModuleShortcutCard';
 export { PageHeader } from './PageHeader';

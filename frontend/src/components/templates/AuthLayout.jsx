@@ -101,30 +101,23 @@ export function AuthLayout({ children }) {
 
         {/* Centered Minimalist Auth Card */}
         <main
-          className="pointer-events-auto animate-enter relative w-full rounded-2xl border p-7 backdrop-blur-md sm:p-8"
+          className="pointer-events-auto animate-enter relative w-full rounded-2xl border px-6 pt-6 pb-5 backdrop-blur-md sm:px-7 sm:pt-7 sm:pb-5"
           style={{
             backgroundColor: 'var(--auth-card-bg)',
             borderColor: 'var(--auth-card-border)',
             boxShadow: 'var(--auth-card-shadow)',
           }}
         >
-          <div className="mb-6 flex flex-col items-center text-center">
-            <div className="flex items-center gap-3">
-              <BrandMark size={38} />
-              <div className="text-left">
-                <h1 className="font-display text-[22px] font-extrabold leading-none tracking-[-0.025em] text-ink dark:text-white">
-                  {APP_NAME}
-                </h1>
-                <p className="mt-1 text-[11.5px] font-medium leading-tight text-ink-muted">
-                  Manajemen Aset &amp; Risiko Siber
-                </p>
-              </div>
-            </div>
+          <div className="mb-5 flex items-center justify-center gap-2.5">
+            <BrandMark size={34} />
+            <h1 className="font-display text-[22px] font-extrabold leading-none tracking-[-0.025em] text-ink dark:text-white">
+              {APP_NAME}
+            </h1>
           </div>
 
           {children}
 
-          <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-line-subtle pt-4 text-[11.5px] font-medium text-ink-muted">
+          <div className="mt-4 flex items-center justify-center gap-1.5 border-t border-line-subtle pt-3 text-[11.5px] font-medium text-ink-muted">
             <Icon name="Lock" size={12.5} className="shrink-0 opacity-80" />
             <span>Lingkungan laboratorium terisolasi</span>
           </div>

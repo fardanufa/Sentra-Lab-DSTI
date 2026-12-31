@@ -2,6 +2,7 @@ export { AvailabilityGauge } from './AvailabilityGauge';
 export { HeroBanner } from './HeroBanner';
 export { LoginForm } from './LoginForm';
 export { Navbar } from './Navbar';
+export { RegisterForm } from './RegisterForm';
 export { RiskDistribution } from './RiskDistribution';
 export { ServiceStatusList } from './ServiceStatusList';
 export { Sidebar } from './Sidebar';

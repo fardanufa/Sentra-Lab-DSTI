@@ -5,6 +5,7 @@ import {
   getCurrentUserRequest,
   getStoredSession,
   loginRequest,
+  registerRequest,
   saveSession,
 } from '../services/authService';
 import { AuthContext } from './authContext';
@@ -64,6 +65,21 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const register = useCallback(async ({ name, email, password, unit_id }) => {
+    setAuthLoading(true);
+    try {
+      const nextSession = await registerRequest({ name, email, password, unit_id });
+      if (nextSession?.token && nextSession?.user) {
+        sessionVersionRef.current += 1;
+        saveSession(nextSession);
+        setSession(nextSession);
+      }
+      return nextSession;
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       user: session?.user ?? null,
@@ -71,9 +87,10 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(session?.token && session?.user),
       authLoading,
       login,
+      register,
       logout,
     }),
-    [session, authLoading, login, logout]
+    [session, authLoading, login, register, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
