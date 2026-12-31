@@ -48,6 +48,13 @@ export function DashboardPage() {
     (item) => item.key !== 'dashboard' && (!user?.role || item.roles.includes(user.role))
   ).slice(0, 6);
 
+  const shortcutGridClass =
+    moduleShortcuts.length <= 4
+      ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-4'
+      : moduleShortcuts.length === 5
+        ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
+        : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -101,7 +108,7 @@ export function DashboardPage() {
               }
               icon="Globe"
               tone="indigo"
-              chartType="line-dots"
+              backdrop="assets"
               delayMs={40}
             />
             <StatCard
@@ -115,7 +122,8 @@ export function DashboardPage() {
               delta={onlinePct != null ? `${onlinePct}% aktif` : undefined}
               icon="Server"
               tone="blue"
-              chartType="smooth-dots"
+              backdrop="services"
+              progress={onlinePct}
               delayMs={90}
             />
             <StatCard
@@ -125,6 +133,7 @@ export function DashboardPage() {
               delta={peakRequests > 0 ? `puncak ${formatNumber(peakRequests)}` : undefined}
               icon="Activity"
               tone="slate"
+              backdrop="traffic"
               chartType="area"
               series={trafficValues}
               delayMs={140}
@@ -136,12 +145,12 @@ export function DashboardPage() {
               delta={riskDelta}
               icon="ShieldAlert"
               tone="navy"
-              chartType="bars"
+              backdrop="risk"
               delayMs={190}
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className={`grid gap-3 ${shortcutGridClass}`}>
             {moduleShortcuts.map((item) => (
               <ModuleShortcutCard
                 key={item.key}
