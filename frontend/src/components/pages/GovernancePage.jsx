@@ -288,7 +288,7 @@ export function GovernancePage() {
                   <span>{tab.label}</span>
                   <span
                     className={`tabular-nums rounded-full px-1.5 py-0.5 text-[11px] leading-none ${
-                      active ? 'bg-white/22 text-white' : 'bg-surface-muted text-ink-muted'
+                      active ? 'bg-white/22 text-white dark:bg-white/14 dark:text-brand-100' : 'bg-surface-muted text-ink-muted'
                     }`}
                   >
                     {tab.count}

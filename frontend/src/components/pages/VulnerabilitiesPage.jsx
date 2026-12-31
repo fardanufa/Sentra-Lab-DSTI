@@ -39,19 +39,23 @@ const STATUS_META = {
 const LEVEL_HIGHLIGHT = {
   kritis: {
     label: 'Kritis',
-    scoreClass: 'bg-[#8f0000] text-white',
+    scoreClass:
+      'border border-[var(--row-critical-ring)] bg-[var(--row-critical-bg)] text-[var(--row-critical-ink)]',
   },
   tinggi: {
     label: 'Tinggi',
-    scoreClass: 'bg-[#ea6a00] text-white',
+    scoreClass:
+      'border border-[var(--row-high-ring)] bg-[var(--row-high-bg)] text-[var(--row-high-ink)]',
   },
   sedang: {
     label: 'Sedang',
-    scoreClass: 'bg-[#c79c00] text-white',
+    scoreClass:
+      'border border-[var(--row-medium-ring)] bg-[var(--row-medium-bg)] text-[var(--row-medium-ink)]',
   },
   rendah: {
     label: 'Rendah',
-    scoreClass: 'bg-[#15803d] text-white',
+    scoreClass:
+      'border border-[var(--row-low-ring)] bg-[var(--row-low-bg)] text-[var(--row-low-ink)]',
   },
 };
 

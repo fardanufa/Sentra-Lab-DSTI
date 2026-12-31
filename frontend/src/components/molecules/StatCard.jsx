@@ -207,13 +207,13 @@ export function StatCard({
               )}
             </div>
             {delta && (
-              <span className="mt-2.5 inline-flex items-center rounded-full bg-white/18 px-2.5 py-0.5 text-[11px] font-semibold leading-tight text-white">
+              <span className="mt-2.5 inline-flex items-center rounded-full bg-white/18 px-2.5 py-0.5 text-[11px] font-semibold leading-tight text-white dark:bg-white/10 dark:text-white/88">
                 {delta}
               </span>
             )}
           </div>
 
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/16 text-white">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/16 text-white dark:bg-white/10 dark:text-white/88">
             <Icon name={icon} size={18} strokeWidth={2} />
           </span>
         </div>

@@ -128,9 +128,9 @@ export function RisksPage() {
               <Icon name="BarChart3" size={18} strokeWidth={1.9} />
             </span>
           </div>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/20">
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/20 dark:bg-black/35">
             <div
-              className="animate-bar-x h-full rounded-full bg-white"
+              className="animate-bar-x h-full rounded-full bg-white dark:bg-brand-300/75"
               style={{ width: `${Math.min(100, avgScore)}%` }}
             />
           </div>
@@ -173,10 +173,10 @@ export function RisksPage() {
           </div>
 
           <div className="mt-4 space-y-2">
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/18">
-              <span className="h-full bg-white" style={{ width: '50%' }} title="Kerentanan 50%" />
-              <span className="h-full bg-brand-300" style={{ width: '30%' }} title="Kritikalitas 30%" />
-              <span className="h-full bg-[var(--chart-accent-light)]" style={{ width: '20%' }} title="Downtime 20%" />
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/18 dark:bg-black/35">
+              <span className="h-full bg-white dark:bg-brand-200/75" style={{ width: '50%' }} title="Kerentanan 50%" />
+              <span className="h-full bg-brand-300 dark:bg-brand-400/60" style={{ width: '30%' }} title="Kritikalitas 30%" />
+              <span className="h-full bg-[var(--chart-accent-light)] dark:bg-brand-500/55" style={{ width: '20%' }} title="Downtime 20%" />
             </div>
             <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
               <span>V 50%</span>
@@ -218,7 +218,7 @@ export function RisksPage() {
                   <span>{tab.label}</span>
                   <span
                     className={`tabular-nums rounded-full px-1.5 py-0.5 text-[11px] leading-none ${
-                      active ? 'bg-white/22 text-white' : 'bg-surface-muted text-ink-muted'
+                      active ? 'bg-white/22 text-white dark:bg-white/14 dark:text-brand-100' : 'bg-surface-muted text-ink-muted'
                     }`}
                   >
                     {counts[tab.key]}

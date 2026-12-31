@@ -28,7 +28,7 @@ function NavItemLink({ item, collapsed, onClose }) {
           collapsed ? 'justify-center px-2' : 'gap-3 px-3'
         } ${
           isActive
-            ? 'border border-brand-500/30 bg-brand-50 font-semibold text-brand-700 dark:border-brand-500/30 dark:bg-brand-600/20 dark:text-white'
+            ? 'border border-brand-500/30 bg-brand-50 font-semibold text-brand-700 dark:border-brand-500/25 dark:bg-brand-600/14 dark:text-brand-100'
             : 'border border-transparent font-medium text-ink-secondary hover:bg-surface-elevated hover:text-ink dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-white'
         }`
       }

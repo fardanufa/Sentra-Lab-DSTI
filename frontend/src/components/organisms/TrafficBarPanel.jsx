@@ -109,7 +109,7 @@ export function TrafficBarPanel({ series = [], delayMs = 390 }) {
             <p className="tabular-nums mt-1 text-[20px] font-bold leading-none text-ink dark:text-white">
               {formatNumber(item.value)}
             </p>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-[3px] bg-surface-muted dark:bg-white/14">
+            <div className="mt-2 h-1.5 overflow-hidden rounded-[3px] bg-surface-muted dark:bg-white/10">
               <div
                 className="animate-bar-x h-full rounded-[3px] bg-brand-600 dark:bg-[var(--chart-bar-peak)]"
                 style={{

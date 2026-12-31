@@ -69,7 +69,7 @@ export function ServiceStatusRow({
         <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
           {isOnline && (
             <div
-              className="h-full rounded-full bg-brand-600 transition-[width] duration-500 ease-out"
+              className="h-full rounded-full bg-brand-600 transition-[width] duration-500 ease-out dark:bg-brand-500/65"
               style={{ width: `${ratio}%` }}
             />
           )}
