@@ -10,19 +10,19 @@ Tiga VM dummy dalam jaringan privat laboratorium. IP berikut adalah alamat priva
 |---|---|---|---|---|---|---|
 | VM-T01 | NAT `10.0.2.15` | `192.168.56.11` | Nginx + website dummy akademik & portal, `/health`, collector Python | 2 | 2 GB | 20 GB |
 | VM-T02 | NAT `10.0.2.15` | `192.168.56.12` | Nginx + website dummy layanan, `/health`, collector Python | 1 | 2 GB | 20 GB |
-| VM-APP | `10.69.15.124` | `192.168.56.10` | Nginx reverse proxy 443, React SPA, Express API internal 5000, PostgreSQL internal 5432, scheduler, Docker Compose | 4 | 8 GB | 80 GB |
+| VM-APP | `10.69.15.121` | `192.168.56.10` | Nginx reverse proxy 443, React SPA, Express API internal 5000, PostgreSQL internal 5432, scheduler, Docker Compose | 4 | 8 GB | 80 GB |
 
 Catatan implementasi:
 
 - VM-T01 dan VM-T02 berjalan di VirtualBox host lab dengan jaringan host-only `192.168.56.0/24`.
 - Catatan implementasi lab (28 Des 2026): VM-T01 dijalankan dengan **1 vCPU** (bukan 2) dan VM-T01/T02 memakai `clocksource=kvm-clock tsc=unstable` karena host VirtualBox jatuh ke mode NEM (software) akibat Hyper-V/VBS aktif. Spesifikasi 2 vCPU di tabel tetap menjadi target desain; kembalikan setelah AMD-V aktif di host.
-- VM-APP berada di lingkungan terpisah dan diakses lewat alamat lab `10.69.15.124`. VM target mengakses VM-APP lewat alamat tersebut (sudah terverifikasi untuk HTTPS `/healthz`).
+- VM-APP berada di lingkungan terpisah dan diakses lewat alamat lab `10.69.15.121`. VM target mengakses VM-APP lewat alamat tersebut (sudah terverifikasi untuk HTTPS `/healthz`).
 - VM-APP tidak dapat menjangkau IP host-only `192.168.56.11/12`. Health check scheduler ke VM target memakai reverse SSH tunnel: `127.0.0.1:8081` → `VM-T01:80` (header `Host: akademik.lab.test` atau `portal.lab.test`) dan `127.0.0.1:8082` → `VM-T02:80` (header `Host: layanan.lab.test`). Port 8081/8082 di VM-APP hanya diizinkan dari jaringan Docker (`172.16.0.0/12`).
 - Domain `.test` tidak menggunakan DNS publik, melainkan pemetaan `/etc/hosts`:
   - `akademik.lab.test` → `192.168.56.11`
   - `portal.lab.test` → `192.168.56.11`
   - `layanan.lab.test` → `192.168.56.12`
-  - `sentra.lab.test` → `10.69.15.124` (di VM target) / `192.168.56.10` (di VM-APP)
+  - `sentra.lab.test` → `10.69.15.121` (di VM target) / `192.168.56.10` (di VM-APP)
 
 ## 2. Diagram Komponen
 
