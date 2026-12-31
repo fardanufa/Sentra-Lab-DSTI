@@ -16,6 +16,11 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 12 — Skenario penguji
 | S01 | Otorisasi: PIC membuka aset milik unit lain | Akses ditolak backend; tercatat audit penolakan | ⬜ Belum | — | — | — |
 | S02 | Token agen: kirim payload tanpa token valid | API menolak tanpa menyimpan event | ⬜ Belum | — | — | — |
 | P01 | Load test: 10, 25, 50 pengguna virtual selama 5 menit per tingkat | Ukur p50/p95 latency, throughput, error rate, CPU/RAM. Target awal p95 baca ≤ 500 ms dan error < 1% | ⬜ Belum | — | — | — |
+| A01 | Pencatatan aset: buka Profil Domain dan ringkasan aset | Atribut lengkap, label asal data akurat, komposisi sesuai isi DB | ⬜ Belum | — | — | — |
+| G01 | Tata kelola domain: ajukan klaim aset lalu setujui admin | `assets.unit_id` dan `pic_user_id` berubah sesuai keputusan plus histori `audit_logs` | ⬜ Belum | — | — | — |
+| V01 | Manajemen kerentanan: filter SLA dan pemetaan CVE sintetis | Status `ditutup` khusus admin, hitungan lewat SLA akurat, label `SYNTHETIC` tampil | ⬜ Belum | — | — | — |
+| SM01 | Media sosial dan SSL monitoring | CRUD akun dummy + filter platform benar; SSL HTTPS lab terdeteksi, non-HTTPS `tidak_diketahui` | ⬜ Belum | — | — | — |
+| AI01 | Asisten AI dan RBAC lintas unit | PIC unit A bertanya aset unit B lewat chat -> data unit B tidak bocor dan tercatat audit | ⬜ Belum | — | — | — |
 
 Keterangan status: ⬜ Belum diuji · 🟡 Sedang diuji · ✅ Lulus · ❌ Gagal
 
@@ -62,6 +67,29 @@ Keterangan status: ⬜ Belum diuji · 🟡 Sedang diuji · ✅ Lulus · ❌ Gaga
 - Target awal: p95 baca ≤ 500 ms, error rate < 1%.
 - Hasil: _(isi setelah uji)_
 
+## Verifikasi Lokal Otomatis (31 Des 2026)
+
+Pengujian di bawah dijalankan pada *branch* konsolidasi `chore/consolidate-v2-plan` tanpa PostgreSQL/Docker dan tanpa menyentuh VM-APP, VM-T01, atau VM-T02.
+
+| Pemeriksaan | Perintah | Hasil |
+|---|---|---|
+| Tes backend (validator ingest, hash token agen, formula risiko, resolver tunnel scheduler, health, dan penolakan 401 dashboard/ingest tanpa token) | `cd backend && npm test` | Lulus 5/5 |
+| Tes collector (checkpoint, retry tanpa maju, baris rusak, baris parsial, rotasi, struktur `payload`) | `python -m unittest discover -s collector -p "test_*.py" -v` | Lulus 5/5 |
+| Lint frontend | `cd frontend && npm run lint` | Lulus |
+| Build frontend | `cd frontend && npm run build` | Lulus (`vite build` 9.19s) |
+| Batas baris kode | `node scripts/check-line-limit.js` | Lulus (139 file, 2 peringatan, 0 gagal) |
+
+Catatan: seluruh skenario di tabel atas (`F01` sampai `P01`, `A01`, `G01`, `V01`, `SM01`, `AI01`) yang membutuhkan PostgreSQL, scheduler berjalan, collector di VM, atau beban trafik **belum** dijalankan; status tetap Belum sampai diuji di lingkungan lab.
+
 ## Kumpulan Perintah Uji (diisi setelah aplikasi tersedia)
 
-> Bagian ini diisi dengan perintah/perkakas aktual (curl, skrip load test, query SQL) setelah Tahap 2–4 selesai, agar pengujian dapat diulang.
+> Bagian ini diisi dengan perintah/perkakas aktual (curl, skrip load test, query SQL) setelah stack berjalan di lab, agar pengujian dapat diulang.
+
+Perintah verifikasi lokal otomatis:
+
+```bash
+cd backend && npm test
+python -m unittest discover -s collector -p "test_*.py" -v
+cd frontend && npm ci && npm run lint && npm run build
+node scripts/check-line-limit.js
+```
