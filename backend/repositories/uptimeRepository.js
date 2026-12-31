@@ -148,7 +148,21 @@ async function getAssetUptimeSummary(filters) {
   }));
 }
 
+async function insertUptimeCheck({ assetId, status, responseMs = null, httpStatus = null }, client = null) {
+  const executor = client || db;
+  const result = await executor.query(
+    `
+      INSERT INTO uptime_checks (asset_id, status, response_ms, http_status, data_origin)
+      VALUES ($1, $2, $3, $4, 'OBSERVED_LAB')
+      RETURNING id, asset_id, checked_at, status, response_ms, http_status, data_origin
+    `,
+    [assetId, status, responseMs, httpStatus]
+  );
+  return result.rows[0];
+}
+
 module.exports = {
   listUptimeChecks,
   getAssetUptimeSummary,
+  insertUptimeCheck,
 };

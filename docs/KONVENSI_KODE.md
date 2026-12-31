@@ -62,19 +62,20 @@ backend/
 └── utils/           # Helper umum
 
 collector/
-├── tail.py          # Baca log + checkpoint offset
-├── metrics.py       # CPU/RAM/hostname
-├── batch.py         # Batching + retry + backoff
-├── state.py         # State antrean/checkpoint
-└── main.py          # Orkestrasi
+├── collector.py     # Tail log JSON Nginx, metrik OS, batch HTTPS, checkpoint, retry
+└── test_collector.py
+
+db/
+├── schema.sql       # Skema baseline 11 tabel
+├── seed.sql         # Data awal lab dummy
+└── migrations/      # Perubahan skema berurutan (lihat db/migrations/README.md)
 ```
 
-## 4. Pemeriksaan Otomatis (direncanakan)
+## 4. Pemeriksaan Otomatis
 
-- Skrip lokal `scripts/check-line-limit` (atau setara) menghitung baris file kode dan gagal jika ada file > 1000 baris.
-- GitHub Actions `.github/workflows/quality.yml` menjalankan pemeriksaan yang sama pada setiap push/PR.
-- ESLint `max-lines` untuk JS/JSX/TS/TSX: hard limit 1000, peringatan di 700.
-- CI belum dibuat pada tahap dokumentasi ini; lihat issue `T0-02` di `docs/RENCANA.md`.
+- Skrip lokal `scripts/check-line-limit.js` menghitung baris file kode dan gagal jika ada file > 1000 baris (peringatan di atas 700 baris).
+- GitHub Actions `.github/workflows/quality.yml` menjalankan `node scripts/check-line-limit.js` pada setiap push dan Pull Request.
+- ESLint flat config di root (`eslint.config.mjs`) dan di `frontend/eslint.config.js` menegakkan aturan kualitas dan batas baris.
 
 ## 5. Checklist Review PR
 
