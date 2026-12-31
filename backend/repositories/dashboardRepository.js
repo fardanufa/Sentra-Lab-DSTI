@@ -62,16 +62,83 @@ async function getMonitoredServices(unitId) {
 }
 
 async function getHourlyTraffic(unitId, hours = 24) {
-  const params = [hours];
+  const safeHours = Math.max(1, Number(hours) || 24);
+  const params = [];
   const unitFilterSql = unitId !== undefined
     ? `AND a.unit_id = $${params.push(unitId)}`
     : '';
 
-  const result = await db.query(
-    `
+  let sql;
+  if (safeHours <= 1) {
+    // 1 jam terakhir: bucket per 5 menit (12 titik)
+    sql = `
+      WITH now_ref AS (
+        SELECT date_trunc('hour', now() AT TIME ZONE 'UTC')
+               + floor(EXTRACT(MINUTE FROM (now() AT TIME ZONE 'UTC')) / 5) * INTERVAL '5 minute' AS end_utc
+      ),
+      buckets AS (
+        SELECT generate_series(
+          (SELECT end_utc FROM now_ref) - INTERVAL '55 minute',
+          (SELECT end_utc FROM now_ref),
+          INTERVAL '5 minute'
+        ) AS bucket_utc
+      ),
+      counts AS (
+        SELECT
+          date_trunc('hour', l.event_at AT TIME ZONE 'UTC')
+            + floor(EXTRACT(MINUTE FROM (l.event_at AT TIME ZONE 'UTC')) / 5) * INTERVAL '5 minute' AS bucket_utc,
+          COUNT(*)::int AS requests
+        FROM log_events l
+        JOIN assets a ON a.id = l.asset_id
+        WHERE l.event_at >= ((SELECT end_utc FROM now_ref) AT TIME ZONE 'UTC') - INTERVAL '55 minute'
+          ${unitFilterSql}
+        GROUP BY 1
+      )
+      SELECT
+        (b.bucket_utc AT TIME ZONE 'UTC') AS bucket_at,
+        to_char(b.bucket_utc, 'HH24:MI') AS hour,
+        COALESCE(c.requests, 0)::int AS requests
+      FROM buckets b
+      LEFT JOIN counts c ON c.bucket_utc = b.bucket_utc
+      ORDER BY b.bucket_utc ASC
+    `;
+  } else if (safeHours > 48) {
+    // Rentang multi-hari (mis. 7 hari / 30 hari): bucket per hari
+    const days = Math.max(2, Math.ceil(safeHours / 24));
+    const dayParam = params.push(days);
+    sql = `
       WITH buckets AS (
         SELECT generate_series(
-          date_trunc('hour', now() AT TIME ZONE 'UTC') - (($1 - 1) * INTERVAL '1 hour'),
+          date_trunc('day', now() AT TIME ZONE 'UTC') - (($${dayParam} - 1) * INTERVAL '1 day'),
+          date_trunc('day', now() AT TIME ZONE 'UTC'),
+          INTERVAL '1 day'
+        ) AS bucket_utc
+      ),
+      counts AS (
+        SELECT
+          date_trunc('day', l.event_at AT TIME ZONE 'UTC') AS bucket_utc,
+          COUNT(*)::int AS requests
+        FROM log_events l
+        JOIN assets a ON a.id = l.asset_id
+        WHERE l.event_at >= (date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')
+                            - (($${dayParam} - 1) * INTERVAL '1 day')
+          ${unitFilterSql}
+        GROUP BY 1
+      )
+      SELECT
+        (b.bucket_utc AT TIME ZONE 'UTC') AS bucket_at,
+        to_char(b.bucket_utc, 'DD Mon') AS hour,
+        COALESCE(c.requests, 0)::int AS requests
+      FROM buckets b
+      LEFT JOIN counts c ON c.bucket_utc = b.bucket_utc
+      ORDER BY b.bucket_utc ASC
+    `;
+  } else {
+    const hourParam = params.push(safeHours);
+    sql = `
+      WITH buckets AS (
+        SELECT generate_series(
+          date_trunc('hour', now() AT TIME ZONE 'UTC') - (($${hourParam} - 1) * INTERVAL '1 hour'),
           date_trunc('hour', now() AT TIME ZONE 'UTC'),
           INTERVAL '1 hour'
         ) AS bucket_utc
@@ -83,7 +150,7 @@ async function getHourlyTraffic(unitId, hours = 24) {
         FROM log_events l
         JOIN assets a ON a.id = l.asset_id
         WHERE l.event_at >= (date_trunc('hour', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')
-                            - (($1 - 1) * INTERVAL '1 hour')
+                            - (($${hourParam} - 1) * INTERVAL '1 hour')
           ${unitFilterSql}
         GROUP BY 1
       )
@@ -94,9 +161,10 @@ async function getHourlyTraffic(unitId, hours = 24) {
       FROM buckets b
       LEFT JOIN counts c ON c.bucket_utc = b.bucket_utc
       ORDER BY b.bucket_utc ASC
-    `,
-    params
-  );
+    `;
+  }
+
+  const result = await db.query(sql, params);
   return result.rows;
 }
 

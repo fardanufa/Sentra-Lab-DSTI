@@ -5,7 +5,7 @@ function validateDashboardQuery(query = {}) {
     ? parsePositiveInt(query.unit_id, 'unit_id')
     : undefined;
   const hours = query.hours !== undefined && query.hours !== ''
-    ? Math.min(parsePositiveInt(query.hours, 'hours'), 168)
+    ? Math.min(parsePositiveInt(query.hours, 'hours'), 720)
     : 24;
 
   return { unit_id, hours };
