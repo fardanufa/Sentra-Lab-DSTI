@@ -3,7 +3,9 @@ import { listAuditLogs } from '../../services/moduleServices';
 import { ROLE_LABELS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/format';
 import { Card, Spinner, StatusDot } from '../atoms';
-import { PageHeader, SearchBar } from '../molecules';
+import { PageHeader, Pagination, SearchBar } from '../molecules';
+
+const PAGE_LIMIT = 20;
 
 const ACTION_META = {
   'asset.created': { label: 'Aset dibuat', tone: 'teal' },
@@ -21,6 +23,8 @@ const ACTION_META = {
 
 export function AuditLogsPage() {
   const [logs, setLogs] = useState([]);
+  const [pagination, setPagination] = useState({ page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
+  const [page, setPage] = useState(1);
   const [actionFilter, setActionFilter] = useState('');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -30,14 +34,19 @@ export function AuditLogsPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await listAuditLogs({ action: actionFilter || undefined });
+      const res = await listAuditLogs({
+        page,
+        limit: PAGE_LIMIT,
+        action: actionFilter || undefined,
+      });
       setLogs(res.data || []);
+      setPagination(res.pagination || { page, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
     } catch (err) {
       setError(err.message || 'Gagal memuat catatan audit.');
     } finally {
       setLoading(false);
     }
-  }, [actionFilter]);
+  }, [page, actionFilter]);
 
   useEffect(() => {
     loadData();
@@ -73,7 +82,10 @@ export function AuditLogsPage() {
           />
           <select
             value={actionFilter}
-            onChange={(e) => setActionFilter(e.target.value)}
+            onChange={(e) => {
+              setActionFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label="Filter jenis aksi"
             className="h-10 rounded-lg border border-line bg-surface-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
           >
@@ -145,6 +157,17 @@ export function AuditLogsPage() {
             </table>
           </div>
         )}
+
+        <div className="flex flex-col gap-2 border-t border-line-subtle px-5 py-3 text-[12.5px] text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+          <span className="tabular-nums">
+            Menampilkan {filtered.length} dari {pagination.total} catatan audit
+          </span>
+          <Pagination
+            page={page}
+            totalPages={Math.max(1, pagination.totalPages || 1)}
+            onPageChange={setPage}
+          />
+        </div>
       </Card>
     </div>
   );

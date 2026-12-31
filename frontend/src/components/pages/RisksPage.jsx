@@ -85,6 +85,7 @@ const LEVEL_TABS = [
   { key: 'tinggi', label: 'Tinggi' },
   { key: 'sedang', label: 'Sedang' },
   { key: 'rendah', label: 'Rendah' },
+  { key: 'belum_tersedia', label: 'Belum dinilai' },
 ];
 
 export function RisksPage() {
@@ -137,6 +138,7 @@ export function RisksPage() {
       tinggi: risks.filter((r) => r.risk_level === 'tinggi').length,
       sedang: risks.filter((r) => r.risk_level === 'sedang').length,
       rendah: risks.filter((r) => r.risk_level === 'rendah').length,
+      belum_tersedia: risks.filter((r) => !r.risk_level).length,
     }),
     [risks]
   );
@@ -148,6 +150,9 @@ export function RisksPage() {
       return sb - sa;
     });
     if (!levelFilter) return sorted;
+    if (levelFilter === 'belum_tersedia') {
+      return sorted.filter((item) => !item.risk_level);
+    }
     return sorted.filter((item) => item.risk_level === levelFilter);
   }, [risks, levelFilter]);
 

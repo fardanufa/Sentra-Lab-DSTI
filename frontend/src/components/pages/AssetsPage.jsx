@@ -28,6 +28,7 @@ export function AssetsPage() {
   const [critFilter, setCritFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [selected, setSelected] = useState(null);
   const [detailHistory, setDetailHistory] = useState([]);
   const [showForm, setShowForm] = useState(false);
@@ -72,7 +73,7 @@ export function AssetsPage() {
   async function handleCreate(e) {
     e.preventDefault();
     if (!form.name.trim() || !form.hostname.trim()) return;
-    setError('');
+    setActionError('');
     try {
       const unit = MOCK_UNITS.find((u) => String(u.id) === String(form.unit_id)) || MOCK_UNITS[0];
       const payload = {
@@ -96,12 +97,12 @@ export function AssetsPage() {
       setShowForm(false);
       setFeedback(`Aset ${created.id || payload.hostname} berhasil ditambahkan.`);
     } catch (err) {
-      setError(err.message || 'Gagal menambahkan aset.');
+      setActionError(err.message || 'Gagal menambahkan aset.');
     }
   }
 
   async function handleDelete(id) {
-    setError('');
+    setActionError('');
     try {
       await deleteAsset(id);
       setAssets((prev) => prev.filter((item) => item.id !== id));
@@ -109,7 +110,7 @@ export function AssetsPage() {
       if (selected?.id === id) setSelected(null);
       setFeedback(`Aset ${id} berhasil dihapus.`);
     } catch (err) {
-      setError(err.message || 'Gagal menghapus aset.');
+      setActionError(err.message || 'Gagal menghapus aset.');
     }
   }
 
@@ -150,12 +151,32 @@ export function AssetsPage() {
         </div>
       )}
 
+      {actionError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-xl border border-risk-critical-border bg-risk-critical-bg px-4 py-3 text-[13px] font-medium text-risk-critical-ink"
+        >
+          <div className="flex items-center gap-2">
+            <Icon name="AlertCircle" size={16} />
+            <span>{actionError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActionError('')}
+            aria-label="Tutup pesan galat"
+            className="touch-target inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-risk-critical-ink transition-colors hover:bg-risk-critical-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-risk-critical/40"
+          >
+            <Icon name="X" size={16} />
+          </button>
+        </div>
+      )}
+
       {showForm && isAdmin && (
         <Card className="animate-enter">
           <CardContent className="pt-5">
             <h2 className="text-[15px] font-bold text-ink">Registrasi aset baru</h2>
             <p className="mt-0.5 text-[12.5px] text-ink-muted">
-              Data baru hanya disimpan pada sesi simulasi frontend hingga endpoint tulis aktif.
+              Aset baru langsung ditambahkan ke registri dan dicatat pada jejak audit.
             </p>
             <form onSubmit={handleCreate} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <FormField

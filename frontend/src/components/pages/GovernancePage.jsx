@@ -239,7 +239,7 @@ export function GovernancePage() {
               <div>
                 <h2 className="text-[15.5px] font-bold text-ink">Formulir pengajuan kepemilikan</h2>
                 <p className="mt-0.5 text-[12.5px] text-ink-muted">
-                  Pengajuan baru akan masuk ke antrean tinjauan Admin (simulasi lokal).
+                  Pengajuan baru akan masuk ke antrean tinjauan Admin.
                 </p>
               </div>
             </div>

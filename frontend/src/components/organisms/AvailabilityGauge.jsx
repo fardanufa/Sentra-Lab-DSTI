@@ -7,11 +7,13 @@ const ARC_LENGTH = Math.PI * RADIUS;
 
 export function AvailabilityGauge({ services = [], delayMs = 250 }) {
   const gradientId = useId();
-  const total = services.length;
-  const onlineList = services.filter((s) => s.status === 'online');
+  const knownServices = services.filter((s) => s.status === 'online' || s.status === 'offline');
+  const total = knownServices.length;
+  const hasData = total > 0;
+  const onlineList = knownServices.filter((s) => s.status === 'online');
   const onlineCount = onlineList.length;
-  const ratio = total > 0 ? onlineCount / total : 0;
-  const percent = Math.round(ratio * 100);
+  const ratio = hasData ? onlineCount / total : 0;
+  const percent = hasData ? Math.round(ratio * 100) : null;
   const targetOffset = ARC_LENGTH * (1 - ratio);
 
   const latencyValues = onlineList
@@ -21,6 +23,8 @@ export function AvailabilityGauge({ services = [], delayMs = 250 }) {
     latencyValues.length > 0
       ? latencyValues.reduce((sum, v) => sum + v, 0) / latencyValues.length
       : null;
+
+  const isHealthy = hasData && onlineCount > 0;
 
   return (
     <section
@@ -41,7 +45,11 @@ export function AvailabilityGauge({ services = [], delayMs = 250 }) {
           viewBox="0 0 180 108"
           className="block h-auto w-full"
           role="img"
-          aria-label={`Ketersediaan layanan ${percent} persen (${onlineCount} dari ${total} online)`}
+          aria-label={
+            hasData
+              ? `Ketersediaan layanan ${percent} persen (${onlineCount} dari ${total} online)`
+              : 'Belum ada data health check layanan'
+          }
         >
           <defs>
             <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -56,38 +64,60 @@ export function AvailabilityGauge({ services = [], delayMs = 250 }) {
             strokeWidth="12"
             strokeLinecap="round"
           />
-          <path
-            d={`M ${90 - RADIUS} 92 A ${RADIUS} ${RADIUS} 0 0 1 ${90 + RADIUS} 92`}
-            fill="none"
-            stroke={`url(#${gradientId})`}
-            strokeWidth="12"
-            strokeLinecap="round"
-            strokeDasharray={ARC_LENGTH}
-            className="animate-arc-draw"
-            style={{
-              '--sentra-dash-len': ARC_LENGTH,
-              '--sentra-dash-target': targetOffset,
-            }}
-          />
+          {hasData && (
+            <path
+              d={`M ${90 - RADIUS} 92 A ${RADIUS} ${RADIUS} 0 0 1 ${90 + RADIUS} 92`}
+              fill="none"
+              stroke={`url(#${gradientId})`}
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeDasharray={ARC_LENGTH}
+              className="animate-arc-draw"
+              style={{
+                '--sentra-dash-len': ARC_LENGTH,
+                '--sentra-dash-target': targetOffset,
+              }}
+            />
+          )}
         </svg>
 
         <span
-          className="absolute top-[41%] inline-flex h-9 w-9 items-center justify-center rounded-full border border-risk-low-border bg-risk-low-bg text-risk-low-ink"
+          className={`absolute top-[41%] inline-flex h-9 w-9 items-center justify-center rounded-full border ${
+            !hasData
+              ? 'border-line bg-surface-elevated text-ink-muted'
+              : isHealthy
+                ? 'border-risk-low-border bg-risk-low-bg text-risk-low-ink'
+                : 'border-risk-critical-border bg-risk-critical-bg text-risk-critical-ink'
+          }`}
           aria-hidden="true"
         >
-          <Icon name="CheckCircle2" size={18} strokeWidth={2} />
+          <Icon name={!hasData ? 'Clock' : isHealthy ? 'CheckCircle2' : 'AlertCircle'} size={18} strokeWidth={2} />
         </span>
 
-        <div className="-mt-1 w-full rounded-xl border border-risk-low-border bg-risk-low-bg/75 px-4 py-3">
+        <div
+          className={`-mt-1 w-full rounded-xl border px-4 py-3 ${
+            !hasData
+              ? 'border-line bg-surface-elevated'
+              : isHealthy
+                ? 'border-risk-low-border bg-risk-low-bg/75'
+                : 'border-risk-critical-border bg-risk-critical-bg/75'
+          }`}
+        >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-risk-low-ink">0%</span>
-            <span className="tabular-nums text-[26px] font-bold leading-none tracking-[-0.03em] text-ink">
-              {percent}%
+            <span className={`text-[11px] font-semibold ${!hasData ? 'text-ink-muted' : isHealthy ? 'text-risk-low-ink' : 'text-risk-critical-ink'}`}>
+              0%
             </span>
-            <span className="text-[11px] font-semibold text-risk-low-ink">100%</span>
+            <span className="tabular-nums text-[26px] font-bold leading-none tracking-[-0.03em] text-ink">
+              {hasData ? `${percent}%` : '—'}
+            </span>
+            <span className={`text-[11px] font-semibold ${!hasData ? 'text-ink-muted' : isHealthy ? 'text-risk-low-ink' : 'text-risk-critical-ink'}`}>
+              100%
+            </span>
           </div>
-          <p className="mt-1.5 text-center text-[12px] font-semibold text-risk-low-ink">
-            {onlineCount}/{total} online · {avgLatency !== null ? `~${formatLatency(avgLatency)}` : '—'}
+          <p className={`mt-1.5 text-center text-[12px] font-semibold ${!hasData ? 'text-ink-muted' : isHealthy ? 'text-risk-low-ink' : 'text-risk-critical-ink'}`}>
+            {hasData
+              ? `${onlineCount}/${total} online · ${avgLatency !== null ? `~${formatLatency(avgLatency)}` : '—'}`
+              : 'Belum ada data health check'}
           </p>
         </div>
       </div>
