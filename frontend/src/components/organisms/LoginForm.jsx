@@ -134,7 +134,7 @@ export function LoginForm({ onSubmit, loading = false, serverError = null }) {
                   type="text"
                   autoComplete="username"
                   aria-invalid={Boolean(resetError)}
-                  placeholder="admin@sentra.lab.test atau admin"
+                  placeholder="Your Email or Username"
                   value={resetTarget}
                   onChange={(e) => {
                     setResetTarget(e.target.value);
@@ -203,7 +203,7 @@ export function LoginForm({ onSubmit, loading = false, serverError = null }) {
             type="text"
             autoComplete="username"
             aria-invalid={Boolean(fieldErrors.identifier)}
-            placeholder="admin@sentra.lab.test atau admin"
+            placeholder="Your Email or Username"
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
             className={`${inputBaseClass} pr-4 pl-10 ${

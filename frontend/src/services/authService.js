@@ -133,7 +133,7 @@ export async function registerRequest({ name, email, password, unit_id }) {
   if (USE_MOCK) {
     await delay(320);
     if (normalizedName.length < 2) {
-      throw new ApiError('Nama lengkap minimal 2 karakter.', 400);
+      throw new ApiError('Username minimal 2 karakter.', 400);
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       throw new ApiError('Format email tidak valid.', 400);

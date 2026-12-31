@@ -40,7 +40,7 @@ export function RegisterForm({ onSubmit, loading = false, serverError = null }) 
     const nextErrors = {};
 
     if (trimmedName.length < 2) {
-      nextErrors.name = 'Nama lengkap minimal 2 karakter.';
+      nextErrors.name = 'Username minimal 2 karakter.';
     }
     if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
       nextErrors.email = 'Masukkan alamat email yang valid.';
@@ -97,7 +97,7 @@ export function RegisterForm({ onSubmit, loading = false, serverError = null }) 
 
       <div className="space-y-1.5">
         <label htmlFor="register-name" className="block text-[12.5px] font-semibold text-ink-secondary">
-          Nama lengkap
+          Username
         </label>
         <div className="relative">
           <Icon
@@ -108,9 +108,9 @@ export function RegisterForm({ onSubmit, loading = false, serverError = null }) 
           <input
             id="register-name"
             type="text"
-            autoComplete="name"
+            autoComplete="username"
             aria-invalid={Boolean(fieldErrors.name)}
-            placeholder="Contoh: Budi Santoso"
+            placeholder="Your Name"
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -141,7 +141,7 @@ export function RegisterForm({ onSubmit, loading = false, serverError = null }) 
             type="email"
             autoComplete="email"
             aria-invalid={Boolean(fieldErrors.email)}
-            placeholder="nama@sentra.lab.test"
+            placeholder="Your Email"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
