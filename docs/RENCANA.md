@@ -7,7 +7,7 @@ Acuan: **Perancangan Aplikasi SENTRA LAB v1.0**, halaman 11 (tahapan implementas
 | Milestone | Fokus | Status |
 |---|---|---|
 | Tahap 1 — Persiapan Lab | 3 VM, host-only network, domain `.test`, Nginx, website dummy, `/health`, TLS + CA lokal, snapshot baseline | ✅ Selesai (snapshot `baseline-20261228` dibuat 28 Des 2026) |
-| Tahap 2 — Backend & DB | Schema, seed, auth, RBAC, API CRUD, audit log, scheduler | Sedang berjalan (T2-01–T2-03 selesai) |
+| Tahap 2 — Backend & DB | Schema, seed, auth, RBAC, API CRUD, audit log, scheduler | Sedang berjalan (T2-01–T2-09 selesai) |
 | Tahap 3 — Integrasi Data | Collector Python di T01/T02, generate request lokal, verifikasi parsing/retry/ingestion | ⬜ Belum mulai |
 | Tahap 4 — Frontend | Integrasi API, dashboard, log monitoring, aset, temuan, tata kelola, risiko | ⬜ Belum mulai |
 | Tahap 5 — Validasi | Uji fungsi, data, keamanan akses, integrasi antarmesin, kinerja, dokumentasi hasil | ⬜ Belum mulai |
@@ -65,9 +65,9 @@ Aturan mentor: **atomic design** untuk frontend dan **maksimal 1000 baris per fi
 - [x] **T2-04** Implementasi login (JWT) + hash password + middleware RBAC (`admin`, `pic`, `viewer`).
 - [x] **T2-05** Implementasi audit log + helper pencatatan aktivitas.
 - [x] **T2-06** Implementasi API aset (GET/POST/PATCH/DELETE) dengan otorisasi unit dan histori.
-- [ ] **T2-07** Implementasi `POST /api/ingest/logs`: validasi token agen, schema, ukuran batch, dedupe `event_id`, label `data_origin`.
-- [ ] **T2-08** Implementasi API logs, uptime, vulnerabilities, risks (termasuk formula risiko dan level).
-- [ ] **T2-09** Implementasi ownership requests (ajukan, setujui/tolak, histori).
+- [x] **T2-07** Implementasi `POST /api/ingest/logs`: validasi token agen, schema, ukuran batch, dedupe `event_id`, label `data_origin`.
+- [x] **T2-08** Implementasi API logs, uptime, vulnerabilities, risks (termasuk formula risiko dan level).
+- [x] **T2-09** Implementasi ownership requests (ajukan, setujui/tolak, histori).
 - [ ] **T2-10** Implementasi scheduler health check 30 detik (timeout 5 detik) + hitung ulang risiko; target via health tunnel VM-APP `127.0.0.1:8081`/`8082` dengan header `Host`.
 - [ ] **T2-11** Siapkan Nginx VM-APP: reverse proxy `/api/` ke `api:5000`, root SPA, HTTPS 443.
 

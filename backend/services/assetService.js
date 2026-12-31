@@ -2,6 +2,7 @@ const db = require('../utils/db');
 const HttpError = require('../utils/httpError');
 const assetRepository = require('../repositories/assetRepository');
 const auditService = require('./auditService');
+const riskService = require('./riskService');
 
 function mapPgError(err) {
   if (err && err.code === '23505') {
@@ -136,6 +137,10 @@ async function updateAsset({ user, id, updates, req }) {
     return await db.withTransaction(async (client) => {
       const updated = await assetRepository.updateAsset(id, updates, client);
       const changes = computeChanges(existing, updated, Object.keys(updates));
+
+      if (changes.criticality) {
+        await riskService.recalculateAssetRisk(updated.id, client);
+      }
 
       await auditService.recordAudit({
         actorId: user.id,

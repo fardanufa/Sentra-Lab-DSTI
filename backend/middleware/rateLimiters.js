@@ -8,6 +8,15 @@ const loginLimiter = rateLimit({
   message: { error: 'Terlalu banyak percobaan login. Coba lagi nanti.' },
 });
 
+const ingestLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Terlalu banyak batch ingest. Coba lagi nanti.' },
+});
+
 module.exports = {
   loginLimiter,
+  ingestLimiter,
 };
