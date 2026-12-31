@@ -8,6 +8,7 @@ import {
 } from 'recharts';
 import { useTheme } from '../../hooks/useTheme';
 import { formatNumber } from '../../utils/format';
+import { getTimeRangeLabel } from '../../utils/timeRange';
 
 function BarTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -21,8 +22,9 @@ function BarTooltip({ active, payload, label }) {
   );
 }
 
-export function TrafficBarPanel({ series = [], delayMs = 390 }) {
+export function TrafficBarPanel({ series = [], windowHours = 24, delayMs = 390 }) {
   const { isDark } = useTheme();
+  const windowLabel = getTimeRangeLabel(windowHours);
   const values = series.map((item) => Number(item.requests) || 0);
   const maxVal = values.length ? Math.max(...values) : 0;
   const minVal = values.length ? Math.min(...values) : 0;
@@ -54,50 +56,58 @@ export function TrafficBarPanel({ series = [], delayMs = 390 }) {
           Distribusi slot waktu
         </h2>
         <p className="mt-0.5 text-[12.5px] font-medium text-ink-muted dark:text-slate-400">
-          Perbandingan volume pada {series.length} slot pemantauan
+          {series.length > 0
+            ? `Perbandingan volume pada ${series.length} slot (${windowLabel})`
+            : `Belum ada slot trafik untuk ${windowLabel} terakhir`}
         </p>
       </div>
 
       <div className="relative z-10 h-[180px] w-full rounded-xl border border-line-subtle bg-surface-elevated px-3 pt-4 pb-2 dark:border-white/10 dark:bg-surface-well/90">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={series} margin={{ top: 4, right: 2, left: 2, bottom: 0 }}>
-            <XAxis
-              dataKey="hour"
-              tickLine={false}
-              axisLine={false}
-              interval={2}
-              tick={{
-                fill: 'var(--ink-muted)',
-                fontSize: 11,
-                fontWeight: 600,
-              }}
-            />
-            <Tooltip
-              cursor={{
-                fill: isDark ? 'rgba(139,124,246,0.12)' : 'rgba(107,92,231,0.1)',
-              }}
-              content={<BarTooltip />}
-            />
-            <Bar
-              dataKey="requests"
-              radius={[4, 4, 2, 2]}
-              maxBarSize={13}
-              isAnimationActive
-              animationDuration={800}
-              animationEasing="ease-out"
-            >
-              {series.map((entry) => {
-                const isPeak = Number(entry.requests) === maxVal && maxVal > 0;
-                return (
-                  <Cell
-                    key={entry.hour}
-                    fill={isPeak ? 'var(--chart-bar-peak)' : 'var(--chart-bar-muted)'}
-                  />
-                );
-              })}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        {series.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-center text-[12.5px] font-medium text-ink-muted">
+            Menunggu data real-time dari backend...
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={series} margin={{ top: 4, right: 2, left: 2, bottom: 0 }}>
+              <XAxis
+                dataKey="hour"
+                tickLine={false}
+                axisLine={false}
+                interval={2}
+                tick={{
+                  fill: 'var(--ink-muted)',
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              />
+              <Tooltip
+                cursor={{
+                  fill: isDark ? 'rgba(139,124,246,0.12)' : 'rgba(107,92,231,0.1)',
+                }}
+                content={<BarTooltip />}
+              />
+              <Bar
+                dataKey="requests"
+                radius={[4, 4, 2, 2]}
+                maxBarSize={13}
+                isAnimationActive
+                animationDuration={800}
+                animationEasing="ease-out"
+              >
+                {series.map((entry) => {
+                  const isPeak = Number(entry.requests) === maxVal && maxVal > 0;
+                  return (
+                    <Cell
+                      key={entry.hour}
+                      fill={isPeak ? 'var(--chart-bar-peak)' : 'var(--chart-bar-muted)'}
+                    />
+                  );
+                })}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        )}
       </div>
 
       <div className="relative z-10 mt-5 grid grid-cols-3 gap-4 border-t border-line-subtle pt-4 dark:border-white/10">

@@ -216,12 +216,29 @@ export async function deleteAsset(id) {
   return apiRequest(`/assets/${id}`, { method: 'DELETE' });
 }
 
-export async function listAuditLogs({ page = 1, limit = 20, action = '', entity = '', entity_id = '' } = {}) {
+export async function listAuditLogs({
+  page = 1,
+  limit = 20,
+  action = '',
+  entity = '',
+  entity_id = '',
+  from = '',
+  to = '',
+} = {}) {
   if (USE_MOCK) {
+    const fromMs = from ? new Date(from).getTime() : null;
+    const toMs = to ? new Date(to).getTime() : null;
     const rows = MOCK_AUDIT_LOGS.filter((row) => {
       if (action && row.action !== action) return false;
       if (entity && row.entity !== entity) return false;
       if (entity_id && row.entity_id !== entity_id) return false;
+      if (fromMs || toMs) {
+        const ts = new Date(row.created_at).getTime();
+        if (!Number.isNaN(ts)) {
+          if (fromMs && ts < fromMs) return false;
+          if (toMs && ts > toMs) return false;
+        }
+      }
       return true;
     });
     const start = (page - 1) * limit;
@@ -230,19 +247,39 @@ export async function listAuditLogs({ page = 1, limit = 20, action = '', entity 
       pagination: normalizePagination({ page, limit, total: rows.length }),
     };
   }
-  const res = await apiRequest(`/audit-logs${toQueryString({ page, limit, action, entity, entity_id })}`);
+  const res = await apiRequest(
+    `/audit-logs${toQueryString({ page, limit, action, entity, entity_id, from, to })}`
+  );
   return {
     data: (res.data || []).map(normalizeAuditLog),
     pagination: normalizePagination(res.pagination),
   };
 }
 
-export async function listLogs({ page = 1, limit = 50, source = '', search = '', asset_id, unit_id } = {}) {
+export async function listLogs({
+  page = 1,
+  limit = 50,
+  source = '',
+  search = '',
+  asset_id,
+  unit_id,
+  from = '',
+  to = '',
+} = {}) {
   if (USE_MOCK) {
     const q = search.trim().toLowerCase();
+    const fromMs = from ? new Date(from).getTime() : null;
+    const toMs = to ? new Date(to).getTime() : null;
     const rows = MOCK_LOG_EVENTS.filter((item) => {
       if (source && item.source !== source) return false;
       if (asset_id && item.asset_id !== asset_id) return false;
+      if (fromMs || toMs) {
+        const ts = new Date(item.event_at).getTime();
+        if (!Number.isNaN(ts)) {
+          if (fromMs && ts < fromMs) return false;
+          if (toMs && ts > toMs) return false;
+        }
+      }
       if (!q) return true;
       return (
         item.hostname.toLowerCase().includes(q) ||
@@ -258,7 +295,9 @@ export async function listLogs({ page = 1, limit = 50, source = '', search = '',
     };
   }
 
-  const res = await apiRequest(`/logs${toQueryString({ page, limit, source, search, asset_id, unit_id })}`);
+  const res = await apiRequest(
+    `/logs${toQueryString({ page, limit, source, search, asset_id, unit_id, from, to })}`
+  );
   return {
     data: (res.data || []).map(normalizeLogEvent),
     pagination: normalizePagination(res.pagination),

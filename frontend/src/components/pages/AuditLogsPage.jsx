@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { listAuditLogs } from '../../services/moduleServices';
 import { ROLE_LABELS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/format';
-import { Card, Spinner, StatusDot } from '../atoms';
-import { PageHeader, Pagination, SearchBar } from '../molecules';
+import { AUTO_REFRESH_MS, getTimeRangeBounds, getTimeRangeLabel } from '../../utils/timeRange';
+import { Button, Card, Icon, Spinner, StatusDot } from '../atoms';
+import { PageHeader, Pagination, SearchBar, TimeRangeControl } from '../molecules';
 
 const PAGE_LIMIT = 20;
 
@@ -22,6 +23,12 @@ const ACTION_META = {
 };
 
 export function AuditLogsPage() {
+  const [windowHours, setWindowHours] = useState(168);
+  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const hasDataRef = useRef(false);
+
   const [logs, setLogs] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
   const [page, setPage] = useState(1);
@@ -30,27 +37,60 @@ export function AuditLogsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const res = await listAuditLogs({
-        page,
-        limit: PAGE_LIMIT,
-        action: actionFilter || undefined,
-      });
-      setLogs(res.data || []);
-      setPagination(res.pagination || { page, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
-    } catch (err) {
-      setError(err.message || 'Gagal memuat catatan audit.');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, actionFilter]);
+  const windowLabel = getTimeRangeLabel(windowHours);
+
+  const loadData = useCallback(
+    async ({ silent = false } = {}) => {
+      if (silent && hasDataRef.current) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError('');
+      try {
+        const { from, to } = getTimeRangeBounds(windowHours);
+        const res = await listAuditLogs({
+          page,
+          limit: PAGE_LIMIT,
+          action: actionFilter || undefined,
+          from,
+          to,
+        });
+        hasDataRef.current = true;
+        setLogs(res.data || []);
+        setPagination(res.pagination || { page, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
+        setLastUpdated(new Date().toISOString());
+      } catch (err) {
+        setError(err.message || 'Gagal memuat catatan audit.');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [page, actionFilter, windowHours]
+  );
 
   useEffect(() => {
-    loadData();
+    loadData({ silent: hasDataRef.current });
   }, [loadData]);
+
+  useEffect(() => {
+    if (!autoRefresh) return undefined;
+
+    const tick = () => {
+      if (document.visibilityState === 'visible') {
+        loadData({ silent: true });
+      }
+    };
+
+    const timer = window.setInterval(tick, AUTO_REFRESH_MS);
+    document.addEventListener('visibilitychange', tick);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [autoRefresh, loadData]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -68,7 +108,37 @@ export function AuditLogsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Audit Log"
-        description="Jejak aktivitas perubahan data serta catatan penolakan akses lintas unit oleh backend."
+        description={
+          lastUpdated
+            ? `Rentang ${windowLabel} · Diperbarui ${formatDateTime(lastUpdated)}${autoRefresh ? ' · Live 15 dtk' : ''}`
+            : `Jejak aktivitas perubahan data serta penolakan akses lintas unit (${windowLabel}).`
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <TimeRangeControl
+              value={windowHours}
+              onChange={(hours) => {
+                setWindowHours(hours);
+                setPage(1);
+              }}
+              autoRefresh={autoRefresh}
+              onToggleAutoRefresh={() => setAutoRefresh((v) => !v)}
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => loadData({ silent: false })}
+              disabled={loading || refreshing}
+            >
+              <Icon
+                name="RefreshCw"
+                size={14}
+                className={loading || refreshing ? 'animate-spin' : ''}
+              />
+              Muat ulang
+            </Button>
+          </div>
+        }
       />
 
       <Card className="overflow-hidden">

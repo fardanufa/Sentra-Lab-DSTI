@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getUptimeSummary, listLogs } from '../../services/moduleServices';
 import { formatDateTime, formatLatency } from '../../utils/format';
-import { Card, CardContent, Icon, Spinner, StatusDot } from '../atoms';
-import { PageHeader, Pagination, SearchBar } from '../molecules';
+import { AUTO_REFRESH_MS, getTimeRangeBounds, getTimeRangeLabel } from '../../utils/timeRange';
+import { Button, Card, CardContent, Icon, Spinner, StatusDot } from '../atoms';
+import { PageHeader, Pagination, SearchBar, TimeRangeControl } from '../molecules';
 
 const PAGE_LIMIT = 20;
 
@@ -18,6 +19,13 @@ function formatHttpLabel(status) {
 }
 
 export function LogsPage() {
+  const [windowHours, setWindowHours] = useState(24);
+  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const hasLogsRef = useRef(false);
+  const hasUptimeRef = useRef(false);
+
   const [logs, setLogs] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
   const [page, setPage] = useState(1);
@@ -32,6 +40,8 @@ export function LogsPage() {
   const [uptimeLoading, setUptimeLoading] = useState(true);
   const [uptimeError, setUptimeError] = useState('');
 
+  const windowLabel = getTimeRangeLabel(windowHours);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -39,45 +49,93 @@ export function LogsPage() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const res = await listLogs({
-        page,
-        limit: PAGE_LIMIT,
-        source: sourceFilter || undefined,
-        search: debouncedSearch,
-      });
-      setLogs(res.data || []);
-      setPagination(res.pagination || { page, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
-    } catch (err) {
-      setError(err.message || 'Gagal memuat event log.');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, sourceFilter, debouncedSearch]);
+  const loadData = useCallback(
+    async ({ silent = false } = {}) => {
+      if (silent && hasLogsRef.current) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError('');
+      try {
+        const { from, to } = getTimeRangeBounds(windowHours);
+        const res = await listLogs({
+          page,
+          limit: PAGE_LIMIT,
+          source: sourceFilter || undefined,
+          search: debouncedSearch,
+          from,
+          to,
+        });
+        hasLogsRef.current = true;
+        setLogs(res.data || []);
+        setPagination(res.pagination || { page, limit: PAGE_LIMIT, total: 0, totalPages: 1 });
+        setLastUpdated(new Date().toISOString());
+      } catch (err) {
+        setError(err.message || 'Gagal memuat event log.');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [page, sourceFilter, debouncedSearch, windowHours]
+  );
 
-  const loadUptime = useCallback(async () => {
-    setUptimeLoading(true);
-    setUptimeError('');
-    try {
-      const res = await getUptimeSummary({ page: 1, limit: 20, hours: 24 });
-      setUptimeSummary(res.summary || null);
-    } catch (err) {
-      setUptimeError(err.message || 'Gagal memuat ringkasan uptime.');
-    } finally {
-      setUptimeLoading(false);
-    }
-  }, []);
+  const loadUptime = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent || !hasUptimeRef.current) {
+        setUptimeLoading(true);
+      }
+      setUptimeError('');
+      try {
+        const res = await getUptimeSummary({ page: 1, limit: 20, hours: windowHours });
+        hasUptimeRef.current = true;
+        setUptimeSummary(res.summary || null);
+      } catch (err) {
+        setUptimeError(err.message || 'Gagal memuat ringkasan uptime.');
+      } finally {
+        setUptimeLoading(false);
+      }
+    },
+    [windowHours]
+  );
 
   useEffect(() => {
-    loadData();
+    loadData({ silent: hasLogsRef.current });
   }, [loadData]);
 
   useEffect(() => {
-    loadUptime();
+    loadUptime({ silent: hasUptimeRef.current });
   }, [loadUptime]);
+
+  useEffect(() => {
+    if (!autoRefresh) return undefined;
+
+    const tick = () => {
+      if (document.visibilityState === 'visible') {
+        loadData({ silent: true });
+        loadUptime({ silent: true });
+      }
+    };
+
+    const timer = window.setInterval(tick, AUTO_REFRESH_MS);
+    document.addEventListener('visibilitychange', tick);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [autoRefresh, loadData, loadUptime]);
+
+  function handleReload() {
+    loadData({ silent: false });
+    loadUptime({ silent: false });
+  }
+
+  function handleRangeChange(hours) {
+    setWindowHours(hours);
+    setPage(1);
+  }
 
   const filtered = logs;
 
@@ -108,7 +166,29 @@ export function LogsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Log & Uptime"
-        description="Event terstruktur Nginx dari collector laboratorium dan hasil pemantauan respons layanan."
+        description={
+          lastUpdated
+            ? `Rentang ${windowLabel} · Diperbarui ${formatDateTime(lastUpdated)}${autoRefresh ? ' · Live 15 dtk' : ''}`
+            : `Event terstruktur Nginx dari collector laboratorium dan hasil pemantauan (${windowLabel}).`
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <TimeRangeControl
+              value={windowHours}
+              onChange={handleRangeChange}
+              autoRefresh={autoRefresh}
+              onToggleAutoRefresh={() => setAutoRefresh((v) => !v)}
+            />
+            <Button variant="secondary" size="sm" onClick={handleReload} disabled={loading || refreshing}>
+              <Icon
+                name="RefreshCw"
+                size={14}
+                className={loading || refreshing ? 'animate-spin' : ''}
+              />
+              Muat ulang
+            </Button>
+          </div>
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -132,7 +212,7 @@ export function LogsPage() {
       <Card className="overflow-hidden">
         <div className="flex flex-col gap-2 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-[15.5px] font-bold text-ink">Ringkasan uptime (24 jam)</h2>
+            <h2 className="text-[15.5px] font-bold text-ink">Ringkasan uptime ({windowLabel})</h2>
             <p className="mt-0.5 text-[12.5px] text-ink-muted">
               Hasil agregasi health check scheduler per aset terpantau.
             </p>
@@ -160,7 +240,7 @@ export function LogsPage() {
           </p>
         ) : !uptimeSummary || monitoredAssets.length === 0 ? (
           <p className="px-6 py-8 text-center text-sm font-medium text-ink-muted">
-            Belum ada data health check dalam 24 jam terakhir.
+            Belum ada data health check dalam {windowLabel} terakhir.
           </p>
         ) : (
           <div className="overflow-x-auto">

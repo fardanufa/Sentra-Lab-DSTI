@@ -7,3 +7,4 @@ export { Pagination } from './Pagination';
 export { SearchBar } from './SearchBar';
 export { ServiceStatusRow } from './ServiceStatusRow';
 export { StatCard } from './StatCard';
+export { TimeRangeControl } from './TimeRangeControl';

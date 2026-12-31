@@ -9,6 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 import { formatNumber } from '../../utils/format';
+import { getTimeRangeLabel } from '../../utils/timeRange';
 
 function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -30,8 +31,9 @@ function CustomTooltip({ active, payload, label }) {
   );
 }
 
-export function TrafficChart({ series = [], delayMs = 340 }) {
+export function TrafficChart({ series = [], windowHours = 24, delayMs = 340 }) {
   const gradientId = useId();
+  const windowLabel = getTimeRangeLabel(windowHours);
   const totalRequests = series.reduce((sum, item) => sum + (Number(item.requests) || 0), 0);
   const peakPoint = series.reduce(
     (best, item) => (Number(item.requests) > Number(best?.requests ?? -1) ? item : best),
@@ -46,7 +48,7 @@ export function TrafficChart({ series = [], delayMs = 340 }) {
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[16px] font-bold tracking-[-0.015em] text-ink">
-            Trafik HTTP per jam
+            Trafik HTTP ({windowLabel})
           </h2>
           <p className="mt-1 text-[12.5px] font-medium text-ink-secondary">
             Total{' '}
@@ -66,49 +68,60 @@ export function TrafficChart({ series = [], delayMs = 340 }) {
       </div>
 
       <div className="min-h-[272px] flex-1">
-        <div className="h-[272px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={series} margin={{ top: 10, right: 10, left: -12, bottom: 2 }}>
-              <defs>
-                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart-stroke)" stopOpacity={0.26} />
-                  <stop offset="100%" stopColor="var(--chart-stroke)" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} stroke="var(--line-subtle)" strokeDasharray="3 4" />
-              <XAxis
-                dataKey="hour"
-                tickLine={false}
-                axisLine={{ stroke: 'var(--line)' }}
-                tick={{ fill: 'var(--ink-muted)', fontSize: 11, fontWeight: 600 }}
-                interval="preserveStartEnd"
-                dy={8}
-              />
-              <YAxis
-                width={42}
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: 'var(--ink-muted)', fontSize: 11, fontWeight: 600 }}
-                allowDecimals={false}
-              />
-              <Tooltip
-                cursor={{ stroke: 'var(--chart-stroke)', strokeWidth: 1.5, strokeDasharray: '3 3' }}
-                content={<CustomTooltip />}
-              />
-              <Area
-                type="monotone"
-                dataKey="requests"
-                stroke="var(--chart-stroke)"
-                strokeWidth={2.5}
-                fill={`url(#${gradientId})`}
-                activeDot={{ r: 5, fill: 'var(--chart-stroke)', stroke: 'white', strokeWidth: 2 }}
-                isAnimationActive
-                animationDuration={850}
-                animationEasing="ease-out"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        {series.length === 0 ? (
+          <div className="flex h-[272px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface-elevated/60 px-6 text-center">
+            <p className="text-[13.5px] font-semibold text-ink">
+              Belum ada data trafik untuk {windowLabel} terakhir
+            </p>
+            <p className="mt-1 max-w-sm text-[12px] text-ink-muted">
+              Data rentang waktu ini akan terisi otomatis setelah backend dan collector terhubung.
+            </p>
+          </div>
+        ) : (
+          <div className="h-[272px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={series} margin={{ top: 10, right: 10, left: -12, bottom: 2 }}>
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--chart-stroke)" stopOpacity={0.26} />
+                    <stop offset="100%" stopColor="var(--chart-stroke)" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} stroke="var(--line-subtle)" strokeDasharray="3 4" />
+                <XAxis
+                  dataKey="hour"
+                  tickLine={false}
+                  axisLine={{ stroke: 'var(--line)' }}
+                  tick={{ fill: 'var(--ink-muted)', fontSize: 11, fontWeight: 600 }}
+                  interval="preserveStartEnd"
+                  dy={8}
+                />
+                <YAxis
+                  width={42}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: 'var(--ink-muted)', fontSize: 11, fontWeight: 600 }}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  cursor={{ stroke: 'var(--chart-stroke)', strokeWidth: 1.5, strokeDasharray: '3 3' }}
+                  content={<CustomTooltip />}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="requests"
+                  stroke="var(--chart-stroke)"
+                  strokeWidth={2.5}
+                  fill={`url(#${gradientId})`}
+                  activeDot={{ r: 5, fill: 'var(--chart-stroke)', stroke: 'white', strokeWidth: 2 }}
+                  isAnimationActive
+                  animationDuration={850}
+                  animationEasing="ease-out"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </div>
     </section>
   );

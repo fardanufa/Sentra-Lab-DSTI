@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useDashboard } from '../../hooks/useDashboard';
 import { NAV_ITEMS } from '../../utils/constants';
 import { formatDateTime, formatNumber } from '../../utils/format';
+import { getTimeRangeLabel } from '../../utils/timeRange';
 import { Button, Icon, Spinner } from '../atoms';
-import { ModuleShortcutCard, PageHeader, StatCard } from '../molecules';
+import { ModuleShortcutCard, PageHeader, StatCard, TimeRangeControl } from '../molecules';
 import {
   AvailabilityGauge,
   HeroBanner,
@@ -15,7 +17,13 @@ import {
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const { data, loading, error, reload } = useDashboard();
+  const [windowHours, setWindowHours] = useState(24);
+  const [autoRefresh, setAutoRefresh] = useState(true);
+  const { data, loading, refreshing, error, reload } = useDashboard({
+    hours: windowHours,
+    autoRefresh,
+  });
+  const windowLabel = getTimeRangeLabel(windowHours);
 
   const trafficSeries = data?.hourly_traffic?.series ?? [];
   const totalRequests = trafficSeries.reduce(
@@ -61,14 +69,27 @@ export function DashboardPage() {
         title="Ringkasan Pemantauan"
         description={
           data?.updated_at
-            ? `Ikhtisar aset digital, status layanan, dan risiko · Diperbarui ${formatDateTime(data.updated_at)}`
-            : 'Ikhtisar aset digital, status layanan, dan distribusi risiko laboratorium.'
+            ? `Rentang ${windowLabel} · Diperbarui ${formatDateTime(data.updated_at)}${autoRefresh ? ' · Live 15 dtk' : ''}`
+            : `Ikhtisar aset digital, status layanan, dan distribusi risiko (${windowLabel}).`
         }
         actions={
-          <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
-            <Icon name="RefreshCw" size={14} className={loading ? 'animate-spin' : ''} />
-            Muat ulang
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <TimeRangeControl
+              value={windowHours}
+              onChange={setWindowHours}
+              autoRefresh={autoRefresh}
+              onToggleAutoRefresh={() => setAutoRefresh((v) => !v)}
+              disabled={loading && !data}
+            />
+            <Button variant="secondary" size="sm" onClick={reload} disabled={loading || refreshing}>
+              <Icon
+                name="RefreshCw"
+                size={14}
+                className={loading || refreshing ? 'animate-spin' : ''}
+              />
+              Muat ulang
+            </Button>
+          </div>
         }
       />
 
@@ -166,13 +187,18 @@ export function DashboardPage() {
             <div className="lg:col-span-4">
               <TrafficChart
                 series={trafficSeries}
+                windowHours={windowHours}
                 origin={data.hourly_traffic?.data_origin}
                 delayMs={240}
               />
             </div>
 
             <div className="lg:col-span-3">
-              <TrafficBarPanel series={trafficSeries} delayMs={290} />
+              <TrafficBarPanel
+                series={trafficSeries}
+                windowHours={windowHours}
+                delayMs={290}
+              />
             </div>
           </div>
 
